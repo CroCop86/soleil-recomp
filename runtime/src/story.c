@@ -30,15 +30,18 @@
 #define TEXT_BASE 0x1C0000u
 #define LIVE      0xC500                /* the live flags in RAM */
 /* The script commands' handlers and the handler of "this line, then this flag": in Soleil
- * (Germany) the code from $400 on sits $24 bytes later than in the USA cartridge. */
-#define SCRIPT_OPS   (de() ? 0x308FEu : 0x308DAu)
-#define SAY_AND_FLAG (de() ? 0x30CECu : 0x30CC8u)
+ * (Germany and France, whose code is the same) the code from $400 on sits $24 bytes later
+ * than in the USA cartridge. */
+#define SCRIPT_OPS   (eu() ? 0x308FEu : 0x308DAu)
+#define SAY_AND_FLAG (eu() ? 0x30CECu : 0x30CC8u)
 
-/* Soleil (Germany): the same text tables at $1C0000, in German, with its own letters (see
- * punct()) and speakers written "NAME: line" instead of 'Name:"line"'. */
+/* Soleil (Germany, France): the same text tables at $1C0000, in German or French, with their
+ * own letters (see punct()) and speakers written "NAME: line" instead of 'Name:"line"'. */
 static bool de(void) { return game && !strcmp(game->id, "de"); }
+static bool fr(void) { return game && !strcmp(game->id, "fr"); }
+static bool eu(void) { return de() || fr(); }
 /* The versions whose text this reads. */
-static bool readable(void) { return game && (!strcmp(game->id, "us") || de()); }
+static bool readable(void) { return game && (!strcmp(game->id, "us") || eu()); }
 
 static char *who[FLAGS], *line[FLAGS];  /* NULL: not named */
 static int bank_of[FLAGS];
@@ -75,6 +78,18 @@ static const char *punct(uint8_t b) {
     case 0x4E: return "\xC3\x84"; case 0x4F: return "\xC3\x96"; case 0x50: return "\xC3\x9C";
     case 0x51: return "\xC3\xA4"; case 0x52: return "\xC3\xB6"; case 0x53: return "\xC3\xBC";
     case 0x54: return "\xC3\x9F";
+    case 0x5D: return "?"; case 0x5E: return ":"; case 0x5F: return "-";
+    case 0xFE: return " "; case 0xF1: return HERO;
+    default: return NULL;
+    }
+    if (fr()) switch (b) {             /* the French cartridge's own codes, in UTF-8 */
+    case 0x3F: return ","; case 0x40: return "."; case 0x41: return "\""; case 0x42: return "!";
+    case 0x44: return ";"; case 0x46: return "'";
+    case 0x47: return "\xC2\xAB"; case 0x48: return "\xC2\xBB";       /* guillemets */
+    case 0x4E: return "\xC3\xA0"; case 0x4F: return "\xC3\xA2"; case 0x50: return "\xC3\xA7";   /* a` a^ c, */
+    case 0x51: return "\xC3\xA9"; case 0x52: return "\xC3\xA8"; case 0x53: return "\xC3\xAA";   /* e' e` e^ */
+    case 0x54: return "\xC3\xAF"; case 0x55: return "\xC3\xB4"; case 0x56: return "\xC3\xB9";   /* i: o^ u` */
+    case 0x57: return "\xC3\xBB"; case 0x5A: return "\xC3\xAE";                                 /* u^ i^ */
     case 0x5D: return "?"; case 0x5E: return ":"; case 0x5F: return "-";
     case 0xFE: return " "; case 0xF1: return HERO;
     default: return NULL;
@@ -118,14 +133,15 @@ static bool read_message(uint32_t a, int bank, int also, char *who_out, char *li
     text[n] = 0;
     if ((!who_out && !nflags) || unknown > 4) return false;
     while (n && text[n - 1] == ' ') text[--n] = 0;
-    /* "Name:"line"": the speaker, then the line without its quotes. The German cartridge
-     * writes "NAME: line", the name in capitals: it is shown as a name ("KÖNIG" as "König"). */
+    /* "Name:"line"": the speaker, then the line without its quotes. The German and French
+     * cartridges write "NAME: line", the name in capitals: it is shown as a name ("KÖNIG" as
+     * "König", "RATON-LAVEUR" as "Raton-Laveur"). */
     char *speaker = "", *said = text, *colon = strchr(text, ':');
-    if (colon && colon - text < (de() ? 31 : 20) && (colon[1] == '"' || (colon[1] == ' ' && (colon[2] == '"' || de())))) {
+    if (colon && colon - text < (eu() ? 31 : 20) && (colon[1] == '"' || (colon[1] == ' ' && (colon[2] == '"' || eu())))) {
         *colon = 0;
         speaker = text;
         said = colon + (colon[1] == ' ' ? 2 : 1);
-        if (de()) {
+        if (eu()) {
             bool start = true;
             for (unsigned char *p = (unsigned char *)speaker; *p; p++) {
                 if (*p == 0xC3 && p[1] >= 0x80 && p[1] <= 0x9E) { if (!start) p[1] += 0x20; p++; start = false; }   /* Ä Ö Ü */
@@ -148,7 +164,7 @@ static bool read_message(uint32_t a, int bank, int also, char *who_out, char *li
         snprintf(line_out, 256, "%s", said);
         return true;
     }
-    if (also >= 0 && len < 16 && ((strstr(said, "Yes") && strstr(said, "No")) || (strstr(said, "Ja") && strstr(said, "Nein"))))
+    if (also >= 0 && len < 16 && ((strstr(said, "Yes") && strstr(said, "No")) || (strstr(said, "Ja") && strstr(said, "Nein")) || (strstr(said, "Oui") && strstr(said, "Non"))))
         return false;   /* only a choice */
     for (int i = 0; i < nflags; i++) {
         int f = flags[i];
@@ -213,7 +229,7 @@ static void hero_name(char *out, size_t n) {
         uint8_t c = bus.ram[a];
         if (c == 0xFF) break;
         char ch = c == 0 ? ' ' : c <= 0x0A ? (char)('0' + c - 1) : c <= 0x24 ? (char)('A' + c - 0x0B) : c <= 0x3E ? (char)('a' + c - 0x25) : 0;
-        if (!ch && de() && c >= 0x4E && c <= 0x54 && k + 2 < n) {      /* Ä Ö Ü ä ö ü ß */
+        if (!ch && ((de() && c >= 0x4E && c <= 0x54) || (fr() && c >= 0x4E && c <= 0x5A && c != 0x58 && c != 0x59)) && k + 2 < n) {   /* Ä Ö Ü ä ö ü ß, à â ç é è ê ï ô ù û î */
             const char *u = punct(c);
             out[k++] = u[0]; out[k++] = u[1];
             continue;
@@ -357,7 +373,7 @@ int story_animals(StoryAnimal out[ANIMALS], int *joined) {
  * game names the place by finding it in that list ($487A), except in region $47, where the
  * area itself ($FFFE76) is looked up when it is $27, $2D, $3C, $3D or $40. */
 #define PLACES     21
-#define ENTRANCES  (de() ? 0x35C6u : 0x35A2u)
+#define ENTRANCES  (eu() ? 0x35C6u : 0x35A2u)
 
 static char place_name[PLACES][64];
 static const GameVersion *places_for;

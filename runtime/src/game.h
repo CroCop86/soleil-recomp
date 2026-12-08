@@ -19,7 +19,7 @@ typedef struct GameVersion {
 } GameVersion;
 
 /* config/versions.json order: us, jp, kr, de. */
-#define GAME_VERSION_COUNT 4
+#define GAME_VERSION_COUNT 5
 extern const GameVersion *const game_versions[GAME_VERSION_COUNT];   /* NULL: not built */
 extern const GameVersion *game;                                     /* the one loaded */
 

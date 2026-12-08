@@ -6,7 +6,7 @@
 #include <stddef.h>
 
 /* One ROM per version of the game (game.h's GAME_VERSION_COUNT, config/versions.json order). */
-#define SETTINGS_VERSIONS 4
+#define SETTINGS_VERSIONS 5
 
 typedef struct {
     char rom_path[1024];                /* the ROM played: the one for `language` */

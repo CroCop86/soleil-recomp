@@ -84,7 +84,7 @@ function Fetch($tool) {
 }
 
 function Main {
-    Write-Host 'Crusader of Centy Recomp builder' -ForegroundColor White
+    Write-Host 'Soleil Recomp builder' -ForegroundColor White
     Say 'This builds the game for this PC from your own ROM (Crusader of Centy, Soleil or Ragnacenty).'
     Say 'No part of the game comes with it: you need your own copy of the cartridge.'
 
@@ -115,7 +115,7 @@ function Main {
             & git submodule update --init --recursive
         }
         if (-not (Test-Path (Join-Path $Root 'third_party\sdl2\CMakeLists.txt'))) {
-            Fail "third_party\ is empty. Download the 'Crusader of Centy Recomp builder' zip from the Releases page (GitHub's 'Source code' zip leaves the third-party code out)."
+            Fail "third_party\ is empty. Download the 'Soleil Recomp' zip from the Releases page (GitHub's 'Source code' zip leaves the third-party code out)."
         }
     }
 
@@ -136,7 +136,7 @@ function Main {
     }
     if (-not $rom -and $Unattended) { Fail 'No ROM picked yet (local.json).' }
     while (-not $rom) {
-        Say 'Pick your ROM (.md, .bin or .gen) in the window that opens: Crusader of Centy (USA), Soleil (Germany) or Ragnacenty (Japan, Korea).'
+        Say 'Pick your ROM (.md, .bin or .gen) in the window that opens: Crusader of Centy (USA), Soleil (Germany, France) or Ragnacenty (Japan, Korea).'
         Add-Type -AssemblyName System.Windows.Forms
         $dlg = New-Object System.Windows.Forms.OpenFileDialog
         $dlg.Title = 'Your Crusader of Centy / Soleil / Ragnacenty ROM'
@@ -172,7 +172,7 @@ function Main {
     $ico = Join-Path $build 'icon.ico'
     & $exe $rom --headless 1 --write-icon $ico | Out-Null
     $sha = (Get-FileHash -Algorithm SHA1 $rom).Hash.ToLower()
-    $soleil = $sha -eq ((Get-Content (Join-Path $Root 'config\versions.json') -Raw | ConvertFrom-Json).versions | Where-Object { $_.id -eq 'de' }).sha1
+    $soleil = $sha -in ((Get-Content (Join-Path $Root 'config\versions.json') -Raw | ConvertFrom-Json).versions | Where-Object { $_.id -in 'de', 'fr' }).sha1
     $name = if ($soleil) { 'Soleil' } else { 'Crusader of Centy' }
 
     $lnk = '(none)'

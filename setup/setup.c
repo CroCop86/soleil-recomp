@@ -1,4 +1,4 @@
-/* Crusader of Centy Recomp Setup: the installer.
+/* Soleil Recomp Setup: the installer.
  *
  * A wizard in the launcher's look: welcome, the install folder, the player's own ROM
  * (checked by its SHA-1 as it is picked), the install, done. The source travels inside
@@ -31,20 +31,21 @@
 #include "png.h"
 #include "ui.h"
 
-#define APP_NAME   "Crusader of Centy"
+#define APP_NAME   "Soleil"
 #define GAME_EXE   "Soleil.exe"
-#define UNINST_KEY "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\CrusaderOfCentyRecomp"
-#define VERSION    "1.1"
-#define ROM_NAME   "Crusader of Centy (USA)"
+#define UNINST_KEY "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SoleilRecomp"
+#define VERSION    "1.1-soleil"
+#define ROM_NAME   "Soleil (Germany or France)"
 
 /* ---- The ROMs --------------------------------------------------------------------------- *
  * Each version of the cartridge is a language (config/versions.json); any of them builds. */
-#define VERSIONS 4
+#define VERSIONS 5
 static const struct { const char *name, *language, *sha1; } versions[VERSIONS] = {
     { "Crusader of Centy (USA)", "English", "bf2e8d122f4670865bedbc305ef991ee5f52d647" },
     { "Shin Souseiki Ragnacenty (Japan)", "\xE6\x97\xA5\xE6\x9C\xAC\xE8\xAA\x9E", "e0df9f3cb64beb3ea921653eccdd45aca6abc0aa" },
     { "Ragnacenty (Korea)", "\xED\x95\x9C\xEA\xB5\xAD\xEC\x96\xB4", "40265aae1b43f004434194038d32ca6b4841707d" },
     { "Soleil (Germany)", "Deutsch", "65c8b7ab94b05812d009b4bebda3c49891a6bfbe" },
+    { "Soleil (France)", "Fran\xC3\xA7" "ais", "7890074018f165eeb1281d81039fb07ccde7d197" },
 };
 static char picked[VERSIONS][MAX_PATH]; /* each version's ROM file to install (a zip's ROM is unpacked first) */
 static char shown[VERSIONS][MAX_PATH];  /* what the player picked */
@@ -105,7 +106,7 @@ static void take_rom(const char *path) {
     if (dot && !_stricmp(dot, ".zip")) {
         char tmp[MAX_PATH], cmd[2 * MAX_PATH + 64];
         GetTempPathA(MAX_PATH, tmp);
-        snprintf(tmp + strlen(tmp), MAX_PATH - strlen(tmp), "crusader_of_centy_setup");
+        snprintf(tmp + strlen(tmp), MAX_PATH - strlen(tmp), "soleil_setup");
         CreateDirectoryA(tmp, NULL);
         snprintf(cmd, sizeof cmd, "\"%s\" -xf \"%s\" -C \"%s\"", tar_exe(), path, tmp);
         file[0] = 0;
@@ -125,7 +126,7 @@ static void take_rom(const char *path) {
     int v = 0;
     while (v < VERSIONS && strcmp(sum, versions[v].sha1)) v++;
     if (v == VERSIONS) {
-        snprintf(problem, sizeof problem, "Not a ROM this takes: Crusader of Centy (USA), or Ragnacenty from Japan or Korea, unchanged (no hacks or headers).");
+        snprintf(problem, sizeof problem, "Not a ROM this takes: Soleil (Germany or France), Crusader of Centy (USA), or Ragnacenty from Japan or Korea, unchanged (no hacks or headers).");
         return;
     }
     /* A zip's ROM is unpacked to the same place each time: keep each version's apart. */
@@ -234,8 +235,8 @@ static void draw_frame(float t) {
         ui_fill_rect(sx, sy, 2, 2, C_EMBER, .35f + .25f * sinf(t * 2 + k));
     }
     ui_panel(60, 40, 1160, 640, 18, rgb_hex(0x171B26), rgb_hex(0x0B0D12), 1, C_GOLD, .45f);
-    title_text("CRUSADER OF CENTY", 44, 8, 100, 62);
-    float tw = ui_text_width("CRUSADER OF CENTY", HEAD, 44, 700, 8);
+    title_text("SOLEIL", 44, 8, 100, 62);
+    float tw = ui_text_width("SOLEIL", HEAD, 44, 700, 8);
     ui_draw_text("SETUP", HEAD, 18, 700, 6, 122 + tw, 86, C_TEXT, C_DIM, 1);
     ui_fill_rect(102, 124, 160, 2, C_GOLD, .9f);
     if (page <= PAGE_INSTALL) {         /* the steps, along the top right */
@@ -256,10 +257,10 @@ static void draw_page(float t) {
     case PAGE_WELCOME:
         title_text(reinstall ? "WELCOME BACK" : "WELCOME", 32, 5, x, y);
         y = wrap(reinstall
-                 ? "Crusader of Centy is installed. Setup can build it again from your ROM, for example after downloading a newer Setup. Your settings, saves and save states stay as they are."
-                 : "This installs Crusader of Centy as a native Windows program, with higher internal resolutions, display filters, lighting and HDR effects, save states, rewind, fast-forward and more.",
+                 ? "Soleil is installed. Setup can build it again from your ROM, for example after downloading a newer Setup. Your settings, saves and save states stay as they are."
+                 : "This installs Soleil as a native Windows program, with higher internal resolutions, display filters, lighting and HDR effects, save states, rewind, fast-forward and more.",
                  x, y + 62, w, 19, C_TEXT, 1);
-        y = wrap("No part of the game comes with it. You pick your own ROM of the cartridge, " ROM_NAME " or another country's version (Ragnacenty), and it is translated into a PC program on this computer.",
+        y = wrap("No part of the game comes with it. You pick your own ROM of the cartridge, " ROM_NAME " or another country's version (Crusader of Centy, Ragnacenty), and it is translated into a PC program on this computer.",
                  x, y + 14, w, 19, C_TEXT, 1);
         wrap("Setup downloads the build tools it needs from their publishers (Node.js, CMake, Ninja and LLVM-MinGW, about 260 MB, checked against pinned SHA-256s) into the install folder, unless they are already on this PC. Nothing is installed into Windows itself, and no administrator rights are needed.",
              x, y + 14, w, 17, C_DIM, 1);
@@ -277,7 +278,7 @@ static void draw_page(float t) {
         break;
     case PAGE_ROM: {
         title_text("YOUR ROMS", 32, 5, x, y);
-        wrap("Pick your " ROM_NAME " ROM, or Ragnacenty from Japan or Korea: each version is a language you can switch between in the game. A .md, .bin or .gen file, or a .zip with one inside; pick several at once or drop them on this window. Each is checked as you pick it.",
+        wrap("Pick your " ROM_NAME " ROM, Crusader of Centy (USA), or Ragnacenty from Japan or Korea: each version is a language you can switch between in the game. A .md, .bin or .gen file, or a .zip with one inside; pick several at once or drop them on this window. Each is checked as you pick it.",
              x, y + 58, w, 18, C_TEXT, 1);
         float cy = 300;
         bool ok = picked_count() > 0;
@@ -331,7 +332,7 @@ static void draw_page(float t) {
                 button(820, 596, 170, 52, "BACK", 0, B_BACK);
             } else button(1010, 596, 170, 52, "CANCEL", 0, B_CANCEL);
         } else {
-            y = wrap("Crusader of Centy is installed. Open it from the Start menu (and the desktop, if you like). Esc opens its menu with all the settings; your saves and save states live in the install folder.",
+            y = wrap("Soleil is installed. Open it from the Start menu (and the desktop, if you like). Esc opens its menu with all the settings; your saves and save states live in the install folder.",
                      x, y + 62, w, 19, C_TEXT, 1);
             checkbox(x, y + 24, "Put a shortcut on the desktop", desktop_icon, B_DESKTOP);
             checkbox(x, y + 64, "Start the game now", launch_after, B_LAUNCH);
@@ -341,8 +342,8 @@ static void draw_page(float t) {
         break;
     }
     case PAGE_UNINSTALL:
-        title_text("REMOVE CRUSADER OF CENTY", 32, 5, x, y);
-        y = wrap("This removes Crusader of Centy from this PC: the game, its build tools and the shortcuts. Your ROM file elsewhere is not touched.", x, y + 62, w, 19, C_TEXT, 1);
+        title_text("REMOVE SOLEIL", 32, 5, x, y);
+        y = wrap("This removes Soleil from this PC: the game, its build tools and the shortcuts. Your ROM file elsewhere is not touched.", x, y + 62, w, 19, C_TEXT, 1);
         ui_draw_text(folder, BODY, 17, 400, 0, x, y + 10, C_DIM, C_DIM, 1);
         checkbox(x, y + 54, "Keep my settings, saves and save states (in the install folder)", keep_saves, B_KEEP);
         button(1010, 596, 170, 52, "REMOVE", 1, B_REMOVE);
@@ -350,8 +351,8 @@ static void draw_page(float t) {
         break;
     case PAGE_REMOVED:
         title_text("REMOVED", 32, 5, x, y);
-        wrap(keep_saves ? "Crusader of Centy is removed. Your settings and saves are still in the install folder; run Setup again to pick up where you left off."
-                        : "Crusader of Centy is removed.", x, y + 62, w, 19, C_TEXT, 1);
+        wrap(keep_saves ? "Soleil is removed. Your settings and saves are still in the install folder; run Setup again to pick up where you left off."
+                        : "Soleil is removed.", x, y + 62, w, 19, C_TEXT, 1);
         button(1010, 596, 170, 52, "CLOSE", 1, B_CANCEL);
         break;
     }
@@ -360,7 +361,7 @@ static void draw_page(float t) {
 /* ---- Windows' pickers ------------------------------------------------------------------ */
 static void browse_folder(void) {
     BROWSEINFOA bi = { 0 };
-    bi.lpszTitle = "Where to install Crusader of Centy";
+    bi.lpszTitle = "Where to install Soleil";
     bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
     LPITEMIDLIST id = SHBrowseForFolderA(&bi);
     if (!id) return;
@@ -382,7 +383,7 @@ static void browse_rom(void) {
     of.lpstrFilter = "Genesis ROMs (*.md;*.bin;*.gen;*.zip)\0*.md;*.bin;*.gen;*.zip\0All files (*.*)\0*.*\0";
     of.lpstrFile = files;
     of.nMaxFile = sizeof files;
-    of.lpstrTitle = "Your Crusader of Centy / Ragnacenty ROMs";
+    of.lpstrTitle = "Your Soleil / Crusader of Centy / Ragnacenty ROMs";
     of.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_ALLOWMULTISELECT | OFN_EXPLORER;
     if (!GetOpenFileNameA(&of)) return;
     /* One file: its path. Several: the folder, then each name, each ending in a 0. */
@@ -542,7 +543,7 @@ static void finish_install(void) {
     if (_stricmp(setup, exe_path)) CopyFileA(exe_path, setup, FALSE);
     HKEY k;
     if (RegCreateKeyExA(HKEY_CURRENT_USER, UNINST_KEY, 0, NULL, 0, KEY_WRITE, NULL, &k, NULL) == ERROR_SUCCESS) {
-        const char *strs[][2] = { { "DisplayName", APP_NAME " Recomp" }, { "DisplayVersion", VERSION }, { "Publisher", "OriginalSwayze" },
+        const char *strs[][2] = { { "DisplayName", APP_NAME " Recomp" }, { "DisplayVersion", VERSION }, { "Publisher", "CroCop86 (based on OriginalSwayze's Crusader of Centy Recomp)" },
                                   { "InstallLocation", folder }, { "DisplayIcon", app } };
         for (int i = 0; i < 5; i++) RegSetValueExA(k, strs[i][0], 0, REG_SZ, (const BYTE *)strs[i][1], (DWORD)strlen(strs[i][1]) + 1);
         snprintf(cmd, sizeof cmd, "\"%s\" --uninstall", setup);

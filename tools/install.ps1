@@ -112,7 +112,7 @@ function Main {
     Progress 40 'Checking your ROMs'
     $roms = @($Rom -split '\|' | Where-Object { $_ })
     if (Test-Path (Join-Path $Root 'local.json')) { Remove-Item (Join-Path $Root 'local.json') }   # only the ROMs given
-    Run 'A file is not Crusader of Centy or Ragnacenty, unchanged.' node tools/setup.mjs @roms
+    Run 'A file is not Soleil, Crusader of Centy or Ragnacenty, unchanged.' node tools/setup.mjs @roms
     Progress 45 'Finding the game''s code'
     Run 'The disassembler failed.' node tools/disasm.mjs
     if (-not (Test-Path (Join-Path $Root 'build\cmake\build.ninja'))) {
@@ -137,7 +137,7 @@ function Main {
         if ($chosen -and $ids -contains $chosen) { $language = $chosen }
         $lines = @($old | Where-Object { $_ -notmatch '^(rom_path|rom_[a-z]+|language)=' })
     }
-    if (-not $language) { $language = if ($ids -contains 'us') { 'us' } else { $ids[0] } }
+    if (-not $language) { $language = @('de', 'fr', 'us') + $ids | Where-Object { $ids -contains $_ } | Select-Object -First 1 }   # Soleil first
     $head = @("rom_path=$($paths.$language)", "language=$language") + @($ids | ForEach-Object { "rom_$_=$($paths.$_)" })
     [IO.File]::WriteAllLines($ini, [string[]]($head + $lines), $utf8)
     Progress 100 'Done'

@@ -561,12 +561,12 @@ static int launcher_autoplay;           /* --launcher-test N: Play is chosen aft
 static uint32_t title_fb[FB_W * FB_H];
 static int title_w, title_h;
 /* The window's name: the loaded cartridge's own (Soleil in Europe). */
-static const char *window_name(void) { return game && !strcmp(game->id, "de") ? "Soleil" : "Crusader of Centy"; }
+static const char *window_name(void) { return game && (!strcmp(game->id, "de") || !strcmp(game->id, "fr")) ? "Soleil" : "Crusader of Centy"; }
 
 #define TITLE_MAGIC 0x33544343u          /* "CCT3" */
 /* The title is up and still by then: from about 1500, but Soleil wipes its logo in from the
  * left until about 1850, so the launcher would cut out half of it at 1700. */
-static int title_frames(void) { return game && !strcmp(game->id, "de") ? 2200 : 1700; }
+static int title_frames(void) { return game && (!strcmp(game->id, "de") || !strcmp(game->id, "fr")) ? 2200 : 1700; }
 
 static bool reach_title(void) {
     static uint8_t snap[STATE_MAX];
