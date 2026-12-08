@@ -620,7 +620,7 @@ static bool reach_title(void) {
 /* ---- The title logo as the icon ----------------------------------------------------------- *
  * The logo is the cartridge's own art, so it is never shipped: it is cut out of the title
  * screen the player's ROM draws (as the launcher's is: the lit part of its top, black made
- * clear), fitted into a square, and given to the window and to icon-<id>.ico next to the
+ * clear), laid on a dark green tile, and given to the window and to icon-<id>.ico next to the
  * game (the builder points the desktop shortcut at it). */
 static uint32_t *logo_square(int size) {
     if (title_w < 64 || title_h < 140) return NULL;
@@ -636,19 +636,25 @@ static uint32_t *logo_square(int size) {
         }
     if (x1 - x0 < 40 || y1 < y0) return NULL;
     double par = title_w == 256 ? 8.0 / 7.0 : 1.0;          /* H32 pixels are wider */
-    /* The logo is far wider than tall, too thin as a square icon: a square of the tablet
-     * around its first letter instead (Soleil's big S), cut a little in from the left. */
-    if ((x1 - x0 + 1) * par > 1.5 * (y1 - y0 + 1)) {
-        x0 += (int)((x1 - x0 + 1) * .08);
-        x1 = x0 + (int)((y1 - y0 + 1) / par + .5) - 1;
-    }
-    double lw = (x1 - x0 + 1) * par, lh = y1 - y0 + 1, s = size / (lw > lh ? lw : lh);
-    double ox = (size - lw * s) / 2, oy = (size - lh * s) / 2;
+    /* The whole logo, on a rounded tile in the launcher's dark green (a soft gradient). */
+    double fit = size * 232.0 / 256, lw = (x1 - x0 + 1) * par, lh = y1 - y0 + 1, s = fit / (lw > lh ? lw : lh);
+    double ox = (size - lw * s) / 2, oy = (size - lh * s) / 2, rad = size * 56.0 / 256;
     uint32_t *out = calloc((size_t)size * size, 4);
     if (!out) return NULL;
     for (int ty = 0; ty < size; ty++)
         for (int tx = 0; tx < size; tx++) {
-            /* The source area under this pixel, averaged (premultiplied by coverage). */
+            /* The tile: its rounded corners anti-aliased by 4x4 samples. */
+            int in = 0;
+            for (int k = 0; k < 16; k++) {
+                double px = tx + (k % 4 + .5) / 4, py = ty + (k / 4 + .5) / 4;
+                double cx = px < rad ? rad : px > size - rad ? size - rad : px;
+                double cy = py < rad ? rad : py > size - rad ? size - rad : py;
+                if ((px - cx) * (px - cx) + (py - cy) * (py - cy) <= rad * rad) in++;
+            }
+            if (!in) continue;
+            double t = (double)ty / (size - 1);
+            double br = 34 + (14 - 34) * t, bg = 58 + (26 - 58) * t, bb = 40 + (18 - 40) * t;
+            /* The logo area under this pixel, averaged; its coverage blends it over the tile. */
             double sx0 = (tx - ox) / s / par + x0, sx1 = (tx + 1 - ox) / s / par + x0;
             double sy0 = (ty - oy) / s + y0, sy1 = (ty + 1 - oy) / s + y0;
             double r = 0, g = 0, b = 0, a = 0, n = 0;
@@ -660,8 +666,11 @@ static uint32_t *logo_square(int size) {
                     if (((p >> 16) & 255) + ((p >> 8) & 255) + (p & 255) < 60) continue;
                     r += (p >> 16) & 255; g += (p >> 8) & 255; b += p & 255; a++;
                 }
-            if (!a || !n) continue;
-            out[ty * size + tx] = (uint32_t)(255 * a / n) << 24 | (uint32_t)(r / a) << 16 | (uint32_t)(g / a) << 8 | (uint32_t)(b / a);
+            if (a && n) {
+                double c = a / n;
+                br += (r / a - br) * c; bg += (g / a - bg) * c; bb += (b / a - bb) * c;
+            }
+            out[ty * size + tx] = (uint32_t)(255 * in / 16) << 24 | (uint32_t)(br + .5) << 16 | (uint32_t)(bg + .5) << 8 | (uint32_t)(bb + .5);
         }
     return out;
 }
