@@ -4,7 +4,7 @@
 #   install.ps1 -Install <folder> -Rom <rom>[|<rom>...] [-NoSystemTools]
 #
 # Checks the ROMs (any versions in config/versions.json: each is a language), recompiles them
-# to C and builds the game, then puts CrusaderOfCenty.exe in <Install>\ (its settings.ini there
+# to C and builds the game, then puts Soleil.exe in <Install>\ (its settings.ini there
 # remembers each version's ROM; settings, saves and save states there are kept on a
 # reinstall). The build tools are used from PATH when they will do, else
 # downloaded once into <Install>\source\toolchain (the publishers' own releases, checked
@@ -120,8 +120,8 @@ function Main {
         Run 'CMake could not set up the build.' cmake -S . -B build/cmake -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
     }
     Progress 55 'Recompiling and building (a few minutes)'
-    Run 'The build failed.' cmake --build build/cmake --target CrusaderOfCenty
-    Copy-Item (Join-Path $Root 'build\cmake\CrusaderOfCenty.exe') $Install -Force
+    Run 'The build failed.' cmake --build build/cmake --target Soleil
+    Copy-Item (Join-Path $Root 'build\cmake\Soleil.exe') $Install -Force
 
     # The game remembers each version's ROM in settings.ini next to it (rom_<id>), and plays
     # the language chosen before if that version is still there, else the first.

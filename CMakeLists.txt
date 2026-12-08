@@ -79,7 +79,7 @@ target_compile_options(recomp PRIVATE -O1 -w)
 # ---- Runtime ------------------------------------------------------------------
 # WIN32: a windowed program, so no console window opens with the game (main.c attaches
 # to the terminal it was started from, for the test output).
-add_executable(CrusaderOfCenty WIN32
+add_executable(Soleil WIN32
   runtime/src/main.c
   runtime/src/console.c
   runtime/src/machine.c
@@ -115,11 +115,11 @@ add_executable(CrusaderOfCenty WIN32
   runtime/src/settings.c
   runtime/src/z80bus.c
   runtime/src/sound.cpp)
-target_link_libraries(CrusaderOfCenty PRIVATE recomp musashi z80core ymfm SDL2::SDL2main SDL2::SDL2-static)
-target_compile_options(CrusaderOfCenty PRIVATE -Wall -Wextra -Wno-unused-parameter)
+target_link_libraries(Soleil PRIVATE recomp musashi z80core ymfm SDL2::SDL2main SDL2::SDL2-static)
+target_compile_options(Soleil PRIVATE -Wall -Wextra -Wno-unused-parameter)
 if(WIN32)
-  target_link_options(CrusaderOfCenty PRIVATE -static)
-  target_link_libraries(CrusaderOfCenty PRIVATE gdi32 comdlg32)
+  target_link_options(Soleil PRIVATE -static)
+  target_link_libraries(Soleil PRIVATE gdi32 comdlg32)
 
   # The installer (setup/setup.c); the release appends the source to it.
   add_executable(Setup WIN32

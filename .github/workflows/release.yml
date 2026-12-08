@@ -2,7 +2,7 @@
 # it (the game is built from each player's own ROM on their PC):
 #   - the installer: Setup.exe with this repository and its third-party submodules appended
 #     as a zip (setup/setup.c reads it back), which builds and installs the game;
-#   - the builder zip: the same files to unzip, for "Build Crusader of Centy.bat" (GitHub's own
+#   - the builder zip: the same files to unzip, for "Build Soleil.bat" (GitHub's own
 #     "Source code" zips leave the submodules out).
 # The release's description is docs/release-<tag>.md (what changed), if there is one,
 # followed by NOTES (how to install).
@@ -25,7 +25,7 @@ env:
 
     To update later, run the new Setup: it keeps your settings, saves and save states. To remove the game, use Settings > Apps > Crusader of Centy Recomp > Uninstall.
 
-    Prefer no installer? Download `Crusader-of-Centy-Recomp-${{ github.ref_name }}.zip` instead, unzip it anywhere and double-click **Build Crusader of Centy.bat**.
+    Prefer no installer? Download `Crusader-of-Centy-Recomp-${{ github.ref_name }}.zip` instead, unzip it anywhere and double-click **Build Soleil.bat**.
 
     No part of the game is included in this release. You need your own copy of the cartridge.
 

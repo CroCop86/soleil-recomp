@@ -32,7 +32,7 @@
 #include "ui.h"
 
 #define APP_NAME   "Crusader of Centy"
-#define GAME_EXE   "CrusaderOfCenty.exe"
+#define GAME_EXE   "Soleil.exe"
 #define UNINST_KEY "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\CrusaderOfCentyRecomp"
 #define VERSION    "1.1"
 #define ROM_NAME   "Crusader of Centy (USA)"

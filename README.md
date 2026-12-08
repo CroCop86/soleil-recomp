@@ -24,7 +24,7 @@ Meldungen, Tagebuch, Tiere und Ortsnamen auf Deutsch.
   (oder auf GitHub *Code > Download ZIP*; dann fehlen die Untermodule, also besser klonen).
 - **ROM:** `Soleil (Germany)`, 2 MB, unverändert, ohne Header, SHA-1
   `65c8b7ab94b05812d009b4bebda3c49891a6bfbe`. Es ist kein Spielinhalt enthalten.
-- **Bauen:** `Build Crusader of Centy.bat` starten und das ROM wählen. Das Skript lädt die
+- **Bauen:** `Build Soleil.bat` starten und das ROM wählen. Das Skript lädt die
   Build-Werkzeuge (Node.js, CMake, Ninja, LLVM-MinGW) bei Bedarf portabel in `toolchain\`.
 - **60 Hz:** Die PAL-Fassung lief mit 50 Hz und damit etwa 17 % langsamer. Unter
   *Einstellungen > Allgemein > PAL mit 60 Hz* (Standard: an) läuft sie im Tempo der
@@ -124,7 +124,7 @@ node tools/setup.mjs "<path to a ROM>" ["<another version's ROM>" ...]
 node tools/disasm.mjs
 cmake -S . -B build/cmake -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
 cmake --build build/cmake
-build/cmake/CrusaderOfCenty.exe "<path to ROM>"
+build/cmake/Soleil.exe "<path to ROM>"
 ```
 
 `setup.mjs` checks each ROM, finds which version it is and remembers where it is
@@ -159,9 +159,9 @@ saves in `save.srm` (`save-jp.srm`, `save-kr.srm`, `save-de.srm` for the other v
 The native build must behave exactly like the interpreter. Two checks:
 
 ```
-CrusaderOfCenty.exe --headless 6000 --verify <rom>        # every block vs. the interpreter: registers, flags, RAM, VDP, cycles
-CrusaderOfCenty.exe --headless 6000 --hash-log a.log <rom>
-CrusaderOfCenty.exe --headless 6000 --hash-log b.log --interpret <rom>
+Soleil.exe --headless 6000 --verify <rom>        # every block vs. the interpreter: registers, flags, RAM, VDP, cycles
+Soleil.exe --headless 6000 --hash-log a.log <rom>
+Soleil.exe --headless 6000 --hash-log b.log --interpret <rom>
                                                           # a.log and b.log must be identical
 ```
 

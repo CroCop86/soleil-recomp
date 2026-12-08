@@ -1,6 +1,6 @@
 /* Crusader of Centy Recomp: window, input, frame pacing.
- *   CrusaderOfCenty.exe [rom path]                 play
- *   CrusaderOfCenty.exe --headless N --shot F.bmp  run N frames without a window, save the last frame
+ *   Soleil.exe [rom path]                 play
+ *   Soleil.exe --headless N --shot F.bmp  run N frames without a window, save the last frame
  *   headless extras: --press "FRAME:BUTTONS[:FRAMES],..." --shots EVERY DIR */
 #include "genesis.h"
 #include "game.h"

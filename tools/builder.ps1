@@ -1,6 +1,6 @@
-# The one-click builder: "Build Crusader of Centy.bat" runs this.
+# The one-click builder: "Build Soleil.bat" runs this.
 #
-# Builds CrusaderOfCenty.exe from the user's own ROM on their own PC:
+# Builds Soleil.exe from the user's own ROM on their own PC:
 #   1. finds the build tools, or downloads portable copies of them into toolchain\ (the
 #      publishers' own releases, checked against pinned SHA-256s; nothing is installed into
 #      Windows, and deleting the folder removes them)
@@ -157,7 +157,7 @@ function Main {
     }
     & cmake --build build/cmake
     if ($LASTEXITCODE -ne 0) { Fail 'The build failed (see above).' }
-    $exe = Join-Path $build 'CrusaderOfCenty.exe'
+    $exe = Join-Path $build 'Soleil.exe'
 
     # The game remembers its ROM in settings.ini; set it there rather than in the shortcut,
     # so moving the ROM later only needs picking it again in the game.
