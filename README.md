@@ -17,6 +17,8 @@ Diese Variante spielt außerdem **Soleil (Deutschland)**, die deutsche PAL-Fassu
 Deutsch: Spieltext aus deinem eigenen ROM, dazu Launcher, Pausemenü, Einstellungen,
 Meldungen, Tagebuch, Tiere und Ortsnamen auf Deutsch.
 
+- **Herunterladen:** `git clone --recursive https://github.com/CroCop86/soleil-recomp`
+  (oder auf GitHub *Code > Download ZIP*; dann fehlen die Untermodule, also besser klonen).
 - **ROM:** `Soleil (Germany)`, 2 MB, unverändert, ohne Header, SHA-1
   `65c8b7ab94b05812d009b4bebda3c49891a6bfbe`. Es ist kein Spielinhalt enthalten.
 - **Bauen:** `Build Crusader of Centy.bat` starten und das ROM wählen. Das Skript lädt die
