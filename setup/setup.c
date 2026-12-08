@@ -39,11 +39,12 @@
 
 /* ---- The ROMs --------------------------------------------------------------------------- *
  * Each version of the cartridge is a language (config/versions.json); any of them builds. */
-#define VERSIONS 3
+#define VERSIONS 4
 static const struct { const char *name, *language, *sha1; } versions[VERSIONS] = {
     { "Crusader of Centy (USA)", "English", "bf2e8d122f4670865bedbc305ef991ee5f52d647" },
     { "Shin Souseiki Ragnacenty (Japan)", "\xE6\x97\xA5\xE6\x9C\xAC\xE8\xAA\x9E", "e0df9f3cb64beb3ea921653eccdd45aca6abc0aa" },
     { "Ragnacenty (Korea)", "\xED\x95\x9C\xEA\xB5\xAD\xEC\x96\xB4", "40265aae1b43f004434194038d32ca6b4841707d" },
+    { "Soleil (Germany)", "Deutsch", "65c8b7ab94b05812d009b4bebda3c49891a6bfbe" },
 };
 static char picked[VERSIONS][MAX_PATH]; /* each version's ROM file to install (a zip's ROM is unpacked first) */
 static char shown[VERSIONS][MAX_PATH];  /* what the player picked */

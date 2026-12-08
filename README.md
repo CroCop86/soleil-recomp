@@ -11,11 +11,32 @@ code is translated into C from your ROM, and anything not yet covered runs on an
 interpreter. It shares its recompiler and runtime with
 [Beyond Oasis Recomp](https://github.com/OriginalSwayze/beyond-oasis-recomp).
 
+## Deutsche Variante: Soleil
+
+Diese Variante spielt außerdem **Soleil (Deutschland)**, die deutsche PAL-Fassung, auf
+Deutsch: Spieltext aus deinem eigenen ROM, dazu Launcher, Pausemenü, Einstellungen,
+Meldungen, Tagebuch, Tiere und Ortsnamen auf Deutsch.
+
+- **ROM:** `Soleil (Germany)`, 2 MB, unverändert, ohne Header, SHA-1
+  `65c8b7ab94b05812d009b4bebda3c49891a6bfbe`. Es ist kein Spielinhalt enthalten.
+- **Bauen:** `Build Crusader of Centy.bat` starten und das ROM wählen. Das Skript lädt die
+  Build-Werkzeuge (Node.js, CMake, Ninja, LLVM-MinGW) bei Bedarf portabel in `toolchain\`.
+- **60 Hz:** Die PAL-Fassung lief mit 50 Hz und damit etwa 17 % langsamer. Unter
+  *Einstellungen > Allgemein > PAL mit 60 Hz* (Standard: an) läuft sie im Tempo der
+  US-Fassung. Die Option erscheint nur bei der deutschen Version.
+- **Technik:** Der Code liegt ab $400 genau $24 Bytes hinter dem der US-Fassung. Alle Patches
+  und Hooks sind darauf umgerechnet und einzeln geprüft (`config/version-addresses.json`,
+  `config/coverage-de.txt`). Die deutsche Zeichentabelle (Umlaute, ß, „ “) liest
+  `runtime/src/story.c`, die Menütexte stehen in `runtime/src/lang.c`.
+
+Grundlage ist [Crusader of Centy Recomp](https://github.com/OriginalSwayze/crusader-of-centy-recomp)
+von OriginalSwayze (MIT-Lizenz).
+
 ## Status
 
 | Part | State |
 |---|---|
-| ROM verification (`tools/setup.mjs`) | done: USA, Japan, Korea |
+| ROM verification (`tools/setup.mjs`) | done: USA, Japan, Korea, Germany (Soleil) |
 | 68000 decoder, code tracer, disassembly listing (`tools/disasm.mjs`) | done: ~148 KB of code in 10,154 blocks (USA; Japan 9,747, Korea 9,970), from static tracing plus the code seen running in every area (`config/coverage*.txt`) |
 | 68000 → C recompiler (`tools/recomp.mjs`, run by CMake) | done: 99.98% of 68000 time runs as native C on the tested route |
 | Runtime: memory map, VDP, pads, save RAM, settings | done |

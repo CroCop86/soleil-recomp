@@ -1,0 +1,2 @@
+/* The game's icon (drawn by tools/make-icon.py). Id 1: SDL gives its window the first icon. */
+1 ICON "soleil.ico"

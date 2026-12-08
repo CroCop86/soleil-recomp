@@ -4,7 +4,7 @@
 #   1. finds the build tools, or downloads portable copies of them into toolchain\ (the
 #      publishers' own releases, checked against pinned SHA-256s; nothing is installed into
 #      Windows, and deleting the folder removes them)
-#   2. asks for the ROM and checks it is Crusader of Centy (USA)
+#   2. asks for the ROM and checks it is one of the versions in config/versions.json
 #   3. recompiles the ROM to C and builds the game
 #   4. puts a "Crusader of Centy" shortcut on the desktop
 # Run it again after updating the source to rebuild. -NoSystemTools ignores tools already on
@@ -85,7 +85,7 @@ function Fetch($tool) {
 
 function Main {
     Write-Host 'Crusader of Centy Recomp builder' -ForegroundColor White
-    Say 'This builds the game for this PC from your own Crusader of Centy (USA) ROM.'
+    Say 'This builds the game for this PC from your own ROM (Crusader of Centy, Soleil or Ragnacenty).'
     Say 'No part of the game comes with it: you need your own copy of the cartridge.'
 
     Step 'Build tools'
@@ -123,23 +123,28 @@ function Main {
     $rom = $null
     $local = Join-Path $Root 'local.json'
     if (Test-Path $local) {
-        $saved = (Get-Content $local -Raw | ConvertFrom-Json).romPath
-        if ($saved -and (Test-Path $saved)) {
-            & node tools/setup.mjs $saved
-            if ($LASTEXITCODE -eq 0) { $rom = $saved }
+        # Any version set up before (local.json's "roms" by version, or an older "romPath").
+        $cfg = Get-Content $local -Raw | ConvertFrom-Json
+        $saved = @()
+        if ($cfg.roms) { $saved = @($cfg.roms.PSObject.Properties | ForEach-Object { $_.Value }) }
+        elseif ($cfg.romPath) { $saved = @($cfg.romPath) }
+        foreach ($s in $saved) {
+            if ($rom -or -not $s -or -not (Test-Path $s)) { continue }
+            & node tools/setup.mjs $s
+            if ($LASTEXITCODE -eq 0) { $rom = $s }
         }
     }
     if (-not $rom -and $Unattended) { Fail 'No ROM picked yet (local.json).' }
     while (-not $rom) {
-        Say 'Pick your Crusader of Centy (USA) ROM (.md, .bin or .gen) in the window that opens.'
+        Say 'Pick your ROM (.md, .bin or .gen) in the window that opens: Crusader of Centy (USA), Soleil (Germany) or Ragnacenty (Japan, Korea).'
         Add-Type -AssemblyName System.Windows.Forms
         $dlg = New-Object System.Windows.Forms.OpenFileDialog
-        $dlg.Title = 'Your Crusader of Centy (USA) ROM'
+        $dlg.Title = 'Your Crusader of Centy / Soleil / Ragnacenty ROM'
         $dlg.Filter = 'Genesis ROMs (*.md;*.bin;*.gen)|*.md;*.bin;*.gen|All files (*.*)|*.*'
         if ($dlg.ShowDialog() -ne 'OK') { Fail 'Stopped: no ROM picked.' }
         & node tools/setup.mjs $dlg.FileName
         if ($LASTEXITCODE -eq 0) { $rom = $dlg.FileName }
-        else { Say 'That file is not Crusader of Centy (USA), unchanged and unheadered (.smd dumps need converting). Pick another.' }
+        else { Say 'That file is none of the versions this builds (unchanged and unheadered; .smd dumps need converting). Pick another.' }
     }
 
     Step 'Recompiling and building (a few minutes the first time)'

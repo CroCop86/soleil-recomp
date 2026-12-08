@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(CrusaderOfCentyRecomp C CXX)
+project(CrusaderOfCentyRecomp C CXX RC)
 set(CMAKE_CXX_STANDARD 17)
 
 set(CMAKE_C_STANDARD 11)
@@ -89,6 +89,8 @@ add_executable(CrusaderOfCenty WIN32
   runtime/src/text.c
   runtime/src/ui.c
   runtime/src/menu.c
+  runtime/src/lang.c
+  runtime/res/soleil.rc
   runtime/src/savestate.c
   runtime/src/cheats.c
   runtime/src/motion.c
