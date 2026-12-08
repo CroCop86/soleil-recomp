@@ -7,6 +7,7 @@
 #include "lang.h"
 #include "settings.h"
 #include "png.h"
+#include <math.h>
 #include "cheats.h"
 #include "hd.h"
 #include "gpu.h"
@@ -616,9 +617,105 @@ static bool reach_title(void) {
     return true;
 }
 
+/* ---- The title logo as the icon ----------------------------------------------------------- *
+ * The logo is the cartridge's own art, so it is never shipped: it is cut out of the title
+ * screen the player's ROM draws (as the launcher's is: the lit part of its top, black made
+ * clear), fitted into a square, and given to the window and to icon-<id>.ico next to the
+ * game (the builder points the desktop shortcut at it). */
+static uint32_t *logo_square(int size) {
+    if (title_w < 64 || title_h < 140) return NULL;
+    int x0 = title_w, y0 = 140, x1 = -1, y1 = -1;
+    for (int y = 4; y < 132; y++)
+        for (int x = 0; x < title_w; x++) {
+            uint32_t p = title_fb[y * title_w + x];
+            if (((p >> 16) & 255) + ((p >> 8) & 255) + (p & 255) < 60) continue;
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
+        }
+    if (x1 - x0 < 40 || y1 < y0) return NULL;
+    double par = title_w == 256 ? 8.0 / 7.0 : 1.0;          /* H32 pixels are wider */
+    /* The logo is far wider than tall, too thin as a square icon: a square of the tablet
+     * around its first letter instead (Soleil's big S), cut a little in from the left. */
+    if ((x1 - x0 + 1) * par > 1.5 * (y1 - y0 + 1)) {
+        x0 += (int)((x1 - x0 + 1) * .08);
+        x1 = x0 + (int)((y1 - y0 + 1) / par + .5) - 1;
+    }
+    double lw = (x1 - x0 + 1) * par, lh = y1 - y0 + 1, s = size / (lw > lh ? lw : lh);
+    double ox = (size - lw * s) / 2, oy = (size - lh * s) / 2;
+    uint32_t *out = calloc((size_t)size * size, 4);
+    if (!out) return NULL;
+    for (int ty = 0; ty < size; ty++)
+        for (int tx = 0; tx < size; tx++) {
+            /* The source area under this pixel, averaged (premultiplied by coverage). */
+            double sx0 = (tx - ox) / s / par + x0, sx1 = (tx + 1 - ox) / s / par + x0;
+            double sy0 = (ty - oy) / s + y0, sy1 = (ty + 1 - oy) / s + y0;
+            double r = 0, g = 0, b = 0, a = 0, n = 0;
+            for (int sy = (int)floor(sy0); sy < (int)ceil(sy1); sy++)
+                for (int sx = (int)floor(sx0); sx < (int)ceil(sx1); sx++) {
+                    n++;
+                    if (sx < x0 || sx > x1 || sy < y0 || sy > y1) continue;
+                    uint32_t p = title_fb[sy * title_w + sx];
+                    if (((p >> 16) & 255) + ((p >> 8) & 255) + (p & 255) < 60) continue;
+                    r += (p >> 16) & 255; g += (p >> 8) & 255; b += p & 255; a++;
+                }
+            if (!a || !n) continue;
+            out[ty * size + tx] = (uint32_t)(255 * a / n) << 24 | (uint32_t)(r / a) << 16 | (uint32_t)(g / a) << 8 | (uint32_t)(b / a);
+        }
+    return out;
+}
+
+/* icon-<id>.ico (a 256-pixel PNG inside an icon file, as Windows Vista and later read it). */
+static bool logo_write_ico(const char *path) {
+    uint32_t *px = logo_square(256);
+    if (!px) return false;
+    char tmp[1200];
+    snprintf(tmp, sizeof tmp, "%s.png", path);
+    bool ok = png_write_rgba(tmp, px, 256, 256) == 0;
+    free(px);
+    FILE *in = ok ? fopen(tmp, "rb") : NULL;
+    uint8_t *data = NULL;
+    long n = 0;
+    if (in) {
+        fseek(in, 0, SEEK_END); n = ftell(in); fseek(in, 0, SEEK_SET);
+        data = n > 0 ? malloc((size_t)n) : NULL;
+        ok = data && fread(data, 1, (size_t)n, in) == (size_t)n;
+        fclose(in);
+    }
+    remove(tmp);
+    FILE *out = ok ? fopen(path, "wb") : NULL;
+    if (out) {
+        uint8_t head[22] = { 0, 0, 1, 0, 1, 0,                 /* an icon file, one image */
+                             0, 0, 0, 0, 1, 0, 32, 0,          /* 256 x 256 (0), planes 1, 32 bits */
+                             (uint8_t)n, (uint8_t)(n >> 8), (uint8_t)(n >> 16), (uint8_t)(n >> 24),
+                             22, 0, 0, 0 };                    /* the PNG right after this header */
+        ok = fwrite(head, 1, sizeof head, out) == sizeof head && fwrite(data, 1, (size_t)n, out) == (size_t)n;
+        fclose(out);
+    } else ok = false;
+    free(data);
+    return ok;
+}
+
+/* The window's icon from the logo, and icon-<id>.ico when it is not there yet. */
+static void logo_icon(SDL_Window *win) {
+    uint32_t *px = logo_square(64);
+    if (px && win) {
+        SDL_Surface *s = SDL_CreateRGBSurfaceWithFormatFrom(px, 64, 64, 32, 64 * 4, SDL_PIXELFORMAT_ARGB8888);
+        if (s) { SDL_SetWindowIcon(win, s); SDL_FreeSurface(s); }
+    }
+    free(px);
+    char path[1100];
+    game_path_in_base(path, sizeof path, "icon.ico");
+    FILE *f = fopen(path, "rb");
+    if (f) fclose(f);
+    else logo_write_ico(path);
+}
+
 /* Shows the launcher in the window until Play (true) or Quit (false). */
 static bool run_launcher(SDL_Window *win, SDL_Renderer *ren, SDL_AudioDeviceID audio, const char *ini) {
     reach_title();
+    logo_icon(win);
     int ww, wh, win_w, win_h;
     SDL_GetRendererOutputSize(ren, &ww, &wh);
     SDL_GetWindowSize(win, &win_w, &win_h);
@@ -647,11 +744,11 @@ static bool run_launcher(SDL_Window *win, SDL_Renderer *ren, SDL_AudioDeviceID a
             case MENU_CONTINUE: play = done = true; cont = menu_continue_slot(); break;
             case MENU_QUIT: done = true; break;
             case MENU_ROM:
-                if (pick_rom() == 1 && switch_version()) { apply_settings(); reach_title(); reopen = true; SDL_SetWindowTitle(win, window_name()); }
+                if (pick_rom() == 1 && switch_version()) { apply_settings(); reach_title(); logo_icon(win); reopen = true; SDL_SetWindowTitle(win, window_name()); }
                 settings_save(ini);
                 break;
             case MENU_SETTINGS:
-                if (switch_version()) { apply_settings(); reach_title(); reopen = true; SDL_SetWindowTitle(win, window_name()); }
+                if (switch_version()) { apply_settings(); reach_title(); logo_icon(win); reopen = true; SDL_SetWindowTitle(win, window_name()); }
                 apply_settings();
                 SDL_SetWindowFullscreen(win, settings.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
                 settings_save(ini);
@@ -813,6 +910,7 @@ int main(int argc, char **argv) {
     bool save_preview = false;          /* --save-preview: keep the last frame for the launcher's previews */
     int save_to = 0;
     bool journal_test = false;
+    const char *write_icon = NULL;
     int load_from = 0;
     int switch_at = -1;
     const char *switch_to = NULL;
@@ -941,7 +1039,8 @@ int main(int argc, char **argv) {
             settings.internal_scale = atoi(argv[++i]);
         }
         else if (!strcmp(argv[i], "--save-to") && i + 1 < argc) save_to = atoi(argv[++i]);   /* save a slot at the end */
-        else if (!strcmp(argv[i], "--journal-test")) journal_test = true;   /* print the journal, animals and places at the end */
+        else if (!strcmp(argv[i], "--journal-test")) journal_test = true;
+        else if (!strcmp(argv[i], "--write-icon") && i + 1 < argc) write_icon = argv[++i];   /* the title logo as an .ico (builder) */   /* print the journal, animals and places at the end */
         else if (!strcmp(argv[i], "--states-base") && i + 1 < argc) savestate_init(argv[++i]);  /* e.g. "test_" -> test_states/ */
         else if (!strcmp(argv[i], "--slot") && i + 1 < argc) { settings.state_slot = atoi(argv[++i]); test_overrides = true; }
         else if (!strcmp(argv[i], "--load") && i + 1 < argc) load_from = atoi(argv[++i]);   /* load a slot first */
@@ -1317,6 +1416,10 @@ int main(int argc, char **argv) {
         }
         if (save_to && !savestate_save(save_to, framebuffer, frame_width(), vdp_screen_height(), FB_W))
             fprintf(stderr, "could not save slot %d\n", save_to);
+        if (write_icon) {
+            reach_title();
+            if (!logo_write_ico(write_icon)) fprintf(stderr, "could not write %s\n", write_icon);
+        }
         if (journal_test) {             /* tests: what the journal, the animals and the map read */
             StoryEvent ev[400];
             int done, total, n = story_events(ev, 400, &done, &total);

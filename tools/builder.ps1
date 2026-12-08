@@ -167,13 +167,22 @@ function Main {
     if (Test-Path $ini) { $lines = @([IO.File]::ReadAllLines($ini, $utf8) | Where-Object { $_ -notmatch '^rom_path=' }) }
     [IO.File]::WriteAllLines($ini, [string[]](@("rom_path=$rom") + $lines), $utf8)
 
+    # The shortcut's icon: the title logo cut out of this ROM by the game itself (the logo is
+    # the cartridge's art, so it is never shipped). Without it the game's own icon is used.
+    $ico = Join-Path $build 'icon.ico'
+    & $exe $rom --headless 1 --write-icon $ico | Out-Null
+    $sha = (Get-FileHash -Algorithm SHA1 $rom).Hash.ToLower()
+    $soleil = $sha -eq ((Get-Content (Join-Path $Root 'config\versions.json') -Raw | ConvertFrom-Json).versions | Where-Object { $_.id -eq 'de' }).sha1
+    $name = if ($soleil) { 'Soleil' } else { 'Crusader of Centy' }
+
     $lnk = '(none)'
     if (-not $NoShortcut) {
-        $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Crusader of Centy.lnk'
+        $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) "$name.lnk"
         $sc = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
         $sc.TargetPath = $exe
         $sc.WorkingDirectory = $build
-        $sc.Description = 'Crusader of Centy Recomp'
+        $sc.Description = "$name Recomp"
+        if (Test-Path $ico) { $sc.IconLocation = "$ico,0" }
         $sc.Save()
     }
 

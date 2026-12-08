@@ -24,6 +24,9 @@ Meldungen, Tagebuch, Tiere und Ortsnamen auf Deutsch.
 - **60 Hz:** Die PAL-Fassung lief mit 50 Hz und damit etwa 17 % langsamer. Unter
   *Einstellungen > Allgemein > PAL mit 60 Hz* (Standard: an) läuft sie im Tempo der
   US-Fassung. Die Option erscheint nur bei der deutschen Version.
+- **Icon:** Fenster und Desktop-Verknüpfung bekommen ein Icon aus dem Original-Logo, das
+  das Spiel aus deinem ROM ausschneidet (`icon.ico` neben dem Spiel). Ins Repo kommt keine
+  Grafik des Spiels; die EXE selbst trägt eine eigene Sonne (`tools/make-icon.py`).
 - **Technik:** Der Code liegt ab $400 genau $24 Bytes hinter dem der US-Fassung. Alle Patches
   und Hooks sind darauf umgerechnet und einzeln geprüft (`config/version-addresses.json`,
   `config/coverage-de.txt`). Die deutsche Zeichentabelle (Umlaute, ß, „ “) liest
