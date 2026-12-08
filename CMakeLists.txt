@@ -126,7 +126,8 @@ if(WIN32)
     setup/setup.c
     runtime/src/ui.c
     runtime/src/text.c
-    runtime/src/png.c)
+    runtime/src/png.c
+    runtime/res/soleil.rc)           # the same sun icon as the game
   target_include_directories(Setup PRIVATE runtime/src)
   target_link_libraries(Setup PRIVATE SDL2::SDL2main SDL2::SDL2-static)
   target_compile_options(Setup PRIVATE -Wall -Wextra -Wno-unused-parameter)
