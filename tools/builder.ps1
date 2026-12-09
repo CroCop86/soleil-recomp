@@ -83,6 +83,29 @@ function Fetch($tool) {
     if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
 }
 
+# A ROM picked as an archive (.zip, .7z, .rar): unpacked into rom\ here, which the game then
+# reads on every start. Windows' own tar reads all three on current Windows; 7-Zip is the
+# fallback where it is installed. Returns the ROM's path, or $null.
+function Unpack-Rom($path) {
+    if ($path -notmatch '\.(zip|7z|rar)$') { return $path }
+    $dir = Join-Path $Root 'rom'
+    $tmp = Join-Path $dir 'unpacking'
+    if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
+    New-Item -ItemType Directory -Force $tmp | Out-Null
+    # Hidden and quiet: a damaged archive just finds no ROM below.
+    $run = { param($exe, $argline) (Start-Process -FilePath $exe -ArgumentList $argline -WindowStyle Hidden -Wait -PassThru).ExitCode }
+    if ((& $run $Tar "-xf `"$path`" -C `"$tmp`"") -ne 0) {
+        $sz = Join-Path $env:ProgramFiles '7-Zip\7z.exe'
+        if (Test-Path $sz) { & $run $sz "x -y `"-o$tmp`" `"$path`"" | Out-Null }
+    }
+    $found = Get-ChildItem $tmp -Recurse -File | Where-Object { $_.Extension -in '.md', '.bin', '.gen' } | Select-Object -First 1
+    if (-not $found) { Remove-Item -Recurse -Force $tmp; Say 'No ROM (.md, .bin or .gen) in that archive, or it could not be unpacked.'; return $null }
+    $rom = Join-Path $dir $found.Name
+    Move-Item -Force $found.FullName $rom
+    Remove-Item -Recurse -Force $tmp
+    return $rom
+}
+
 function Main {
     Write-Host 'Soleil Recomp builder' -ForegroundColor White
     Say 'This builds the game for this PC from your own ROM (Crusader of Centy, Soleil or Ragnacenty).'
@@ -136,15 +159,20 @@ function Main {
     }
     if (-not $rom -and $Unattended) { Fail 'No ROM picked yet (local.json).' }
     while (-not $rom) {
-        Say 'Pick your ROM (.md, .bin or .gen) in the window that opens: Crusader of Centy (USA), Soleil (Germany, France) or Ragnacenty (Japan, Korea).'
+        Say 'Pick your ROM (.md, .bin or .gen, or a .zip, .7z or .rar with one inside) in the window that opens: Soleil (Germany, France), Crusader of Centy (USA) or Ragnacenty (Japan, Korea).'
         Add-Type -AssemblyName System.Windows.Forms
         $dlg = New-Object System.Windows.Forms.OpenFileDialog
-        $dlg.Title = 'Your Crusader of Centy / Soleil / Ragnacenty ROM'
-        $dlg.Filter = 'Genesis ROMs (*.md;*.bin;*.gen)|*.md;*.bin;*.gen|All files (*.*)|*.*'
+        $dlg.Title = 'Your Soleil / Crusader of Centy / Ragnacenty ROM'
+        $dlg.Filter = 'Genesis ROMs (*.md;*.bin;*.gen;*.zip;*.7z;*.rar)|*.md;*.bin;*.gen;*.zip;*.7z;*.rar|All files (*.*)|*.*'
         if ($dlg.ShowDialog() -ne 'OK') { Fail 'Stopped: no ROM picked.' }
-        & node tools/setup.mjs $dlg.FileName
-        if ($LASTEXITCODE -eq 0) { $rom = $dlg.FileName }
-        else { Say 'That file is none of the versions this builds (unchanged and unheadered; .smd dumps need converting). Pick another.' }
+        $file = Unpack-Rom $dlg.FileName
+        if (-not $file) { continue }
+        & node tools/setup.mjs $file
+        if ($LASTEXITCODE -eq 0) { $rom = $file }
+        else {
+            if ($file -ne $dlg.FileName) { Remove-Item -Force $file }
+            Say 'That file is none of the versions this builds (unchanged and unheadered; .smd dumps need converting). Pick another.'
+        }
     }
 
     Step 'Recompiling and building (a few minutes the first time)'

@@ -47,7 +47,7 @@ static const struct { const char *name, *language, *sha1; } versions[VERSIONS] =
     { "Soleil (Germany)", "Deutsch", "65c8b7ab94b05812d009b4bebda3c49891a6bfbe" },
     { "Soleil (France)", "Fran\xC3\xA7" "ais", "7890074018f165eeb1281d81039fb07ccde7d197" },
 };
-static char picked[VERSIONS][MAX_PATH]; /* each version's ROM file to install (a zip's ROM is unpacked first) */
+static char picked[VERSIONS][MAX_PATH]; /* each version's ROM file to install (an archive's ROM is unpacked first) */
 static char shown[VERSIONS][MAX_PATH];  /* what the player picked */
 static char problem[200];               /* why the last pick was not taken */
 
@@ -98,19 +98,39 @@ static const char *tar_exe(void) {
     return p;
 }
 
-/* A ROM picked: unpacked from a zip if need be, then checked. */
+/* An archive this unpacks: what Windows' own tar reads (zip, and 7z and rar on current
+ * Windows), with 7-Zip as the fallback where it is installed. */
+static bool is_archive(const char *path) {
+    const char *dot = strrchr(path, '.');
+    return dot && (!_stricmp(dot, ".zip") || !_stricmp(dot, ".7z") || !_stricmp(dot, ".rar"));
+}
+
+static bool unpack_archive(const char *archive, const char *dir) {
+    char cmd[3 * MAX_PATH + 64];
+    snprintf(cmd, sizeof cmd, "\"%s\" -xf \"%s\" -C \"%s\"", tar_exe(), archive, dir);
+    if (run_hidden(cmd, NULL) == 0) return true;
+    char sz[MAX_PATH];
+    if (!ExpandEnvironmentStringsA("%ProgramFiles%\\7-Zip\\7z.exe", sz, MAX_PATH) ||
+        GetFileAttributesA(sz) == INVALID_FILE_ATTRIBUTES) return false;
+    snprintf(cmd, sizeof cmd, "\"%s\" x -y \"-o%s\" \"%s\"", sz, dir, archive);
+    return run_hidden(cmd, NULL) == 0;
+}
+
+/* A ROM picked: unpacked from an archive if need be, then checked. */
 static void take_rom(const char *path) {
+    static int unpacked;
     char file[MAX_PATH], sum[41] = "";
     snprintf(file, sizeof file, "%s", path);
-    const char *dot = strrchr(path, '.');
-    if (dot && !_stricmp(dot, ".zip")) {
-        char tmp[MAX_PATH], cmd[2 * MAX_PATH + 64];
+    if (is_archive(path)) {
+        /* Each archive into a folder of its own, so no ROM from an earlier one is found. */
+        char tmp[MAX_PATH];
         GetTempPathA(MAX_PATH, tmp);
         snprintf(tmp + strlen(tmp), MAX_PATH - strlen(tmp), "soleil_setup");
         CreateDirectoryA(tmp, NULL);
-        snprintf(cmd, sizeof cmd, "\"%s\" -xf \"%s\" -C \"%s\"", tar_exe(), path, tmp);
+        snprintf(tmp + strlen(tmp), MAX_PATH - strlen(tmp), "\\%lu_%d", GetCurrentProcessId(), ++unpacked);
+        CreateDirectoryA(tmp, NULL);
         file[0] = 0;
-        if (run_hidden(cmd, NULL) == 0) {
+        if (unpack_archive(path, tmp)) {
             const char *exts[3] = { "*.md", "*.bin", "*.gen" };
             for (int e = 0; e < 3 && !file[0]; e++) {
                 char pat[MAX_PATH];
@@ -120,7 +140,7 @@ static void take_rom(const char *path) {
                 if (fh != INVALID_HANDLE_VALUE) { snprintf(file, sizeof file, "%s\\%s", tmp, fd.cFileName); FindClose(fh); }
             }
         }
-        if (!file[0]) { snprintf(problem, sizeof problem, "No ROM (.md, .bin or .gen) in that zip."); return; }
+        if (!file[0]) { snprintf(problem, sizeof problem, "No ROM (.md, .bin or .gen) in that archive, or it could not be unpacked."); return; }
     }
     if (!sha1_file(file, sum)) { snprintf(problem, sizeof problem, "Could not read that file."); return; }
     int v = 0;
@@ -129,7 +149,7 @@ static void take_rom(const char *path) {
         snprintf(problem, sizeof problem, "Not a ROM this takes: Soleil (Germany or France), Crusader of Centy (USA), or Ragnacenty from Japan or Korea, unchanged (no hacks or headers).");
         return;
     }
-    /* A zip's ROM is unpacked to the same place each time: keep each version's apart. */
+    /* Keep each version's unpacked ROM apart. */
     if (strcmp(file, path)) {
         char own[MAX_PATH];
         snprintf(own, sizeof own, "%s.%d", file, v);
@@ -278,7 +298,7 @@ static void draw_page(float t) {
         break;
     case PAGE_ROM: {
         title_text("YOUR ROMS", 32, 5, x, y);
-        wrap("Pick your " ROM_NAME " ROM, Crusader of Centy (USA), or Ragnacenty from Japan or Korea: each version is a language you can switch between in the game. A .md, .bin or .gen file, or a .zip with one inside; pick several at once or drop them on this window. Each is checked as you pick it.",
+        wrap("Pick your " ROM_NAME " ROM, Crusader of Centy (USA), or Ragnacenty from Japan or Korea: each version is a language you can switch between in the game. A .md, .bin or .gen file, or a .zip, .7z or .rar with one inside; pick several at once or drop them on this window. Each is checked as you pick it.",
              x, y + 58, w, 18, C_TEXT, 1);
         float cy = 300;
         bool ok = picked_count() > 0;
@@ -380,7 +400,7 @@ static void browse_rom(void) {
     static char files[16 * MAX_PATH];
     files[0] = 0;
     OPENFILENAMEA of = { .lStructSize = sizeof of };
-    of.lpstrFilter = "Genesis ROMs (*.md;*.bin;*.gen;*.zip)\0*.md;*.bin;*.gen;*.zip\0All files (*.*)\0*.*\0";
+    of.lpstrFilter = "Genesis ROMs (*.md;*.bin;*.gen;*.zip;*.7z;*.rar)\0*.md;*.bin;*.gen;*.zip;*.7z;*.rar\0All files (*.*)\0*.*\0";
     of.lpstrFile = files;
     of.nMaxFile = sizeof files;
     of.lpstrTitle = "Your Soleil / Crusader of Centy / Ragnacenty ROMs";

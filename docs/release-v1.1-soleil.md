@@ -12,6 +12,7 @@ Die erste Version von **Soleil Recomp**, auf Grundlage von
 
 Unterstützte ROMs (unverändert, ohne Header): Soleil (Germany), Soleil (France), Crusader of Centy (USA),
 Shin Souseiki Ragnacenty (Japan), Ragnacenty (Korea). Die SHA-1-Werte stehen in `config/versions.json`.
+Setup und `Build Soleil.bat` nehmen die ROM als `.md`, `.bin` oder `.gen`, oder gepackt als `.zip`, `.7z` oder `.rar`.
 
 *The first release of Soleil Recomp: the German and French releases of Soleil, with menus in their language and
 an optional 60 Hz mode, on top of Crusader of Centy Recomp 1.1.*
