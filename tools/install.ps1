@@ -137,7 +137,7 @@ function Main {
         if ($chosen -and $ids -contains $chosen) { $language = $chosen }
         $lines = @($old | Where-Object { $_ -notmatch '^(rom_path|rom_[a-z]+|language)=' })
     }
-    if (-not $language) { $language = @('de', 'fr', 'us') + $ids | Where-Object { $ids -contains $_ } | Select-Object -First 1 }   # Soleil first
+    if (-not $language) { $language = @('de', 'fr', 'eu', 'us') + $ids | Where-Object { $ids -contains $_ } | Select-Object -First 1 }   # Soleil first
     $head = @("rom_path=$($paths.$language)", "language=$language") + @($ids | ForEach-Object { "rom_$_=$($paths.$_)" })
     [IO.File]::WriteAllLines($ini, [string[]]($head + $lines), $utf8)
     Progress 100 'Done'

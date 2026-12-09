@@ -95,7 +95,7 @@ static const char *about(const Item *it) {
         case ACT_MAP: return "Fills in as you explore, with your place blinking. Doors you have been through are marked with the area they lead to; \xE2\x86\x90 \xE2\x86\x92 look at the other areas.";
         case ACT_PRESET_ORIGINAL: return "Everything as the cartridge was: native resolution, no effects, the original sprite limit, speed and difficulty. Controls, sound and saves stay as they are.";
         case ACT_PRESET_ENHANCED: return "The recommended enhancements: the art redrawn at 3x with light sharpening, blended dither, a soft glow, the HDR look, hit effects, living water, no sprite flicker and no slowdown.";
-        case ACT_ROM: return "Pick a ROM of Crusader of Centy (USA), or Ragnacenty from Japan or Korea. ROMs in the rom folder next to the game are found by themselves.";
+        case ACT_ROM: return "Pick a ROM of Soleil (Germany, France or Europe), Crusader of Centy (USA), or Ragnacenty from Japan or Korea. ROMs in the rom folder next to the game are found by themselves.";
         case ACT_PLAY: return NULL;
         case ACT_CONTINUE: return NULL;
         }

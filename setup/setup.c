@@ -35,17 +35,18 @@
 #define GAME_EXE   "Soleil.exe"
 #define UNINST_KEY "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SoleilRecomp"
 #define VERSION    "1.1-soleil"
-#define ROM_NAME   "Soleil (Germany or France)"
+#define ROM_NAME   "Soleil (Germany, France or Europe)"
 
 /* ---- The ROMs --------------------------------------------------------------------------- *
  * Each version of the cartridge is a language (config/versions.json); any of them builds. */
-#define VERSIONS 5
+#define VERSIONS 6
 static const struct { const char *name, *language, *sha1; } versions[VERSIONS] = {
-    { "Crusader of Centy (USA)", "English", "bf2e8d122f4670865bedbc305ef991ee5f52d647" },
+    { "Crusader of Centy (USA)", "English (US)", "bf2e8d122f4670865bedbc305ef991ee5f52d647" },
     { "Shin Souseiki Ragnacenty (Japan)", "\xE6\x97\xA5\xE6\x9C\xAC\xE8\xAA\x9E", "e0df9f3cb64beb3ea921653eccdd45aca6abc0aa" },
     { "Ragnacenty (Korea)", "\xED\x95\x9C\xEA\xB5\xAD\xEC\x96\xB4", "40265aae1b43f004434194038d32ca6b4841707d" },
     { "Soleil (Germany)", "Deutsch", "65c8b7ab94b05812d009b4bebda3c49891a6bfbe" },
     { "Soleil (France)", "Fran\xC3\xA7" "ais", "7890074018f165eeb1281d81039fb07ccde7d197" },
+    { "Soleil (Europe)", "English (UK)", "110a61671b83fe17fba768ab85b535ca1cc6d7ea" },
 };
 static char picked[VERSIONS][MAX_PATH]; /* each version's ROM file to install (an archive's ROM is unpacked first) */
 static char shown[VERSIONS][MAX_PATH];  /* what the player picked */
@@ -146,7 +147,7 @@ static void take_rom(const char *path) {
     int v = 0;
     while (v < VERSIONS && strcmp(sum, versions[v].sha1)) v++;
     if (v == VERSIONS) {
-        snprintf(problem, sizeof problem, "Not a ROM this takes: Soleil (Germany or France), Crusader of Centy (USA), or Ragnacenty from Japan or Korea, unchanged (no hacks or headers).");
+        snprintf(problem, sizeof problem, "Not a ROM this takes: Soleil (Germany, France or Europe), Crusader of Centy (USA), or Ragnacenty from Japan or Korea, unchanged (no hacks or headers).");
         return;
     }
     /* Keep each version's unpacked ROM apart. */
@@ -302,8 +303,9 @@ static void draw_page(float t) {
              x, y + 58, w, 18, C_TEXT, 1);
         float cy = 300;
         bool ok = picked_count() > 0;
-        ui_panel(x, cy, w, 214, 14, rgb_hex(0x1C2130), rgb_hex(0x12151D), 1, ok ? C_GOLD : rgb_hex(0x2E3442), ok ? .9f : 1);
-        ui_fill_rect(x, cy + 14, 4, 186, ok ? C_GOLD : C_EMBER, 1);
+        /* Room for all six versions and a two-line message below them. */
+        ui_panel(x, cy, w, 262, 14, rgb_hex(0x1C2130), rgb_hex(0x12151D), 1, ok ? C_GOLD : rgb_hex(0x2E3442), ok ? .9f : 1);
+        ui_fill_rect(x, cy + 14, 4, 234, ok ? C_GOLD : C_EMBER, 1);
         title_text("Your cartridges", 24, 2, x + 26, cy + 16);
         /* One line per version picked: its language and file. */
         float ly = cy + 62;
@@ -321,7 +323,7 @@ static void draw_page(float t) {
         if (problem[0]) { state = problem; sc = rgb_hex(0xF09A86); }
         else if (!ok && installed) state = "Installed. Pick the ROM again to build the game again.";
         else if (!ok) state = "No ROM picked yet.";
-        if (state) ui_draw_text(state, BODY, 16, 400, 0, x + 26, ok ? ly + 6 : ly, sc, sc, 1);
+        if (state) wrap(state, x + 26, ok ? ly + 6 : ly, w - 52, 16, sc, 1);
         button(x + w - 200, cy + 16, 176, 52, ok ? "ADD" : "BROWSE", 0, B_ROM);
         button(1010, 596, 170, 52, "INSTALL", ok ? 1 : 2, B_NEXT);
         button(820, 596, 170, 52, "BACK", 0, B_BACK);

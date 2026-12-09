@@ -2,8 +2,9 @@
 
 A native PC port of **Soleil (Sega Mega Drive)**, released in North America as
 **Crusader of Centy**, in Japan as **Shin Souseiki Ragnacenty** and in Korea as
-**Ragnacenty**, built from your own ROM. It plays the German and French releases of
-Soleil, the US release in English, and the Japanese and Korean releases. No game data is
+**Ragnacenty**, built from your own ROM. It plays the German, French and English
+European releases of Soleil, the US release in English, and the Japanese and Korean
+releases. No game data is
 included in this repository: every tool reads your ROM and checks its SHA-1 (the list is in
 `config/versions.json`).
 
@@ -14,18 +15,24 @@ interpreter. It is based on
 OriginalSwayze, which shares its recompiler and runtime with
 [Beyond Oasis Recomp](https://github.com/OriginalSwayze/beyond-oasis-recomp).
 
-## Deutsche und französische Version
+## Deutsche, französische und englische Europa-Version
 
 Diese Variante spielt **Soleil**, die deutsche PAL-Fassung, auf
 Deutsch: Spieltext aus deinem eigenen ROM, dazu Launcher, Pausemenü, Einstellungen,
 Meldungen, Tagebuch, Tiere und Ortsnamen auf Deutsch. Mit dem französischen ROM ist all das
-auf Französisch.
+auf Französisch. Die englische Europa-Fassung hat eine eigene britische Übersetzung, nicht
+die der US-Fassung, und behält die religiösen Bezüge, die die US-Fassung entfernt hat
+(„Saint Heaven“ statt „Place of Peace“, Kirche, Gebete); Launcher und Menüs sind dort
+englisch.
 
 - **Herunterladen:** `git clone --recursive https://github.com/CroCop86/soleil-recomp`
   (oder auf GitHub *Code > Download ZIP*; dann fehlen die Untermodule, also besser klonen).
 - **ROM:** `Soleil (Germany)`, 2 MB, unverändert, ohne Header, SHA-1
-  `65c8b7ab94b05812d009b4bebda3c49891a6bfbe`, oder `Soleil (France)`, SHA-1
-  `7890074018f165eeb1281d81039fb07ccde7d197`. Es ist kein Spielinhalt enthalten.
+  `65c8b7ab94b05812d009b4bebda3c49891a6bfbe`, `Soleil (France)`, SHA-1
+  `7890074018f165eeb1281d81039fb07ccde7d197`, oder `Soleil (Europe)`, SHA-1
+  `110a61671b83fe17fba768ab85b535ca1cc6d7ea`. Auch gepackt als `.zip`, `.7z` oder `.rar`.
+  Es ist kein Spielinhalt enthalten. Jedes ROM, das du angibst, ist eine Sprache, zwischen
+  denen du im Launcher wechseln kannst.
 - **Bauen:** `Build Soleil.bat` starten und das ROM wählen. Das Skript lädt die
   Build-Werkzeuge (Node.js, CMake, Ninja, LLVM-MinGW) bei Bedarf portabel in `toolchain\`.
 - **60 Hz:** Die PAL-Fassung lief mit 50 Hz und damit etwa 17 % langsamer. Unter
@@ -38,6 +45,9 @@ auf Französisch.
   und Hooks sind darauf umgerechnet und einzeln geprüft (`config/version-addresses.json`,
   `config/coverage-de.txt`). Der Code der französischen Fassung ist Byte für Byte derselbe
   wie der deutsche, nur Texte und Daten unterscheiden sich (`config/coverage-fr.txt`). Die
+  englische Europa-Fassung hat dieselben Adressen und Grafiken; anders sind Texte, Namen,
+  Zeichensatz und ein selten laufender Codeblock, der nicht in der Code-Liste steht und
+  deshalb über den Interpreter läuft (`config/coverage-eu.txt`). Die
   Zeichentabellen (Umlaute, ß, „ “; é, è, ê, à, ç, ô, « » ...) liest `runtime/src/story.c`,
   die Menütexte stehen in `runtime/src/lang.c`.
 
@@ -48,7 +58,7 @@ von OriginalSwayze (MIT-Lizenz).
 
 | Part | State |
 |---|---|
-| ROM verification (`tools/setup.mjs`) | done: USA, Japan, Korea, Germany and France (Soleil) |
+| ROM verification (`tools/setup.mjs`) | done: USA, Japan, Korea, and Soleil from Germany, France and Europe (English) |
 | 68000 decoder, code tracer, disassembly listing (`tools/disasm.mjs`) | done: ~148 KB of code in 10,154 blocks (USA; Japan 9,747, Korea 9,970), from static tracing plus the code seen running in every area (`config/coverage*.txt`) |
 | 68000 → C recompiler (`tools/recomp.mjs`, run by CMake) | done: 99.98% of 68000 time runs as native C on the tested route |
 | Runtime: memory map, VDP, pads, save RAM, settings | done |
@@ -66,7 +76,7 @@ von OriginalSwayze (MIT-Lizenz).
 | Combat info (damage numbers, enemy health bars, a boss bar for foes of 16 points or more), rumble, play timer, stats | done (`runtime/src/combat.c`) |
 | Installer (`setup/setup.c`) and one-click builder | done: released from 1.0 (Releases page: Setup.exe, or the builder zip); tested by a full install from the ROM |
 | Water: streams that swell, foam at the shore and reflect what stands in them (Settings > Effects) | done (`runtime/src/hd.c`): picture only, the game is untouched |
-| Journal (Paused > Journal): the story events done so far, newest first, each named by the game's own line that marks it, read from your cartridge (USA, Germany, France) when it loads; the order met is kept in `journal.bin`. Left / right shows the animals: how many have joined, who is along as Animal A and B, and each one's own line about what it can do (the ones not met yet stay hidden) | done (`runtime/src/story.c`) |
+| Journal (Paused > Journal): the story events done so far, newest first, each named by the game's own line that marks it, read from your cartridge (USA, Germany, France, Europe) when it loads; the order met is kept in `journal.bin`. Left / right shows the animals: how many have joined, who is along as Animal A and B, and each one's own line about what it can do (the ones not met yet stay hidden) | done (`runtime/src/story.c`) |
 | Achievements (Paused > Stats, then right): 18 goals worked out from what the game does (animals, places, story, enemies, big foes, health, money, New Game+, play time), each kept with its date; a short message over the game when one is met | done (`runtime/src/achieve.c`) |
 | New Game+ (Settings > Gameplay): the story over again keeping Corona's maximum health and money; animals join again as the story goes. Past 64 health the game would drop it to 32, so after a New Game+ it stays at 64 | done (`runtime/src/ngplus.c`) |
 | Auto-map (Paused > Map): each area fills in as you explore and is named by the game's own place names (Soleil Town, Dahlia Valley...), with the doors you have used marked with the area they lead to; left / right look at every area visited; saved in `automap.bin` | done (`runtime/src/automap.c`) |
@@ -99,7 +109,12 @@ block runs at 50 Hz, 9.4 million at 60 Hz), 99.99% of 68000 time native; the jou
 events), the animals and the place names read in German. Soleil (France): native and
 `--interpret` runs identical every frame on the route, `--verify` 0 mismatches (41 million
 block runs); the journal, the animals and
-the place names read in French. A full playthrough of either has not been tested yet.
+the place names read in French. Soleil (Europe), the English one: native and `--interpret`
+runs identical every frame on the route, `--verify` 0 mismatches (44.7 million block runs),
+99.99% of 68000 time native; the journal (102 events), the animals and the place names read
+in its own English. On the same route with this build, the USA, Japan and Korea versions also
+run identical to the interpreter every frame, with `--verify` 0 mismatches (44.7 million block
+runs each). A full playthrough of the Soleil versions has not been tested yet.
 
 Code not yet seen running still works: it runs on the interpreter until
 `tools/save-coverage.mjs` adds it (see Usage).

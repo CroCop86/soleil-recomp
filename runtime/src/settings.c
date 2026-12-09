@@ -39,7 +39,7 @@ static bool parse_bool(const char *v) { return !strcmp(v, "1") || !strcmp(v, "tr
 _Static_assert(SETTINGS_VERSIONS == GAME_VERSION_COUNT, "settings.h: one ROM per version");
 
 /* config/versions.json order, for the versions this build does not have too. */
-static const char *const version_ids[SETTINGS_VERSIONS] = { "us", "jp", "kr", "de", "fr" };
+static const char *const version_ids[SETTINGS_VERSIONS] = { "us", "jp", "kr", "de", "fr", "eu" };
 static int version_index(const char *id) {
     for (int i = 0; i < SETTINGS_VERSIONS; i++) if (!strcmp(id, version_ids[i])) return i;
     return -1;

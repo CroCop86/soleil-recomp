@@ -30,18 +30,20 @@
 #define TEXT_BASE 0x1C0000u
 #define LIVE      0xC500                /* the live flags in RAM */
 /* The script commands' handlers and the handler of "this line, then this flag": in Soleil
- * (Germany and France, whose code is the same) the code from $400 on sits $24 bytes later
+ * (Germany, France and Europe, whose code is the same) the code from $400 on sits $24 bytes later
  * than in the USA cartridge. */
-#define SCRIPT_OPS   (eu() ? 0x308FEu : 0x308DAu)
-#define SAY_AND_FLAG (eu() ? 0x30CECu : 0x30CC8u)
+#define SCRIPT_OPS   (soleil() ? 0x308FEu : 0x308DAu)
+#define SAY_AND_FLAG (soleil() ? 0x30CECu : 0x30CC8u)
 
-/* Soleil (Germany, France): the same text tables at $1C0000, in German or French, with their
- * own letters (see punct()) and speakers written "NAME: line" instead of 'Name:"line"'. */
+/* Soleil (Germany, France, Europe): the same text tables at $1C0000, in German, French or
+ * English (its own translation, not the USA one), with their own letters (see punct()) and
+ * speakers written "NAME: line" instead of 'Name:"line"'. */
 static bool de(void) { return game && !strcmp(game->id, "de"); }
 static bool fr(void) { return game && !strcmp(game->id, "fr"); }
-static bool eu(void) { return de() || fr(); }
+static bool en_eu(void) { return game && !strcmp(game->id, "eu"); }
+static bool soleil(void) { return de() || fr() || en_eu(); }
 /* The versions whose text this reads. */
-static bool readable(void) { return game && (!strcmp(game->id, "us") || eu()); }
+static bool readable(void) { return game && (!strcmp(game->id, "us") || soleil()); }
 
 static char *who[FLAGS], *line[FLAGS];  /* NULL: not named */
 static int bank_of[FLAGS];
@@ -94,6 +96,14 @@ static const char *punct(uint8_t b) {
     case 0xFE: return " "; case 0xF1: return HERO;
     default: return NULL;
     }
+    if (en_eu()) switch (b) {          /* the English PAL cartridge: Soleil's codes, no accents */
+    case 0x3F: return ","; case 0x40: return "."; case 0x41: return "\""; case 0x42: return "!";
+    case 0x44: return ";"; case 0x46: return "'";
+    case 0x47: return "\xE2\x80\x9C"; case 0x48: return "\xE2\x80\x9D";       /* quotes round narration */
+    case 0x5D: return "?"; case 0x5E: return ":"; case 0x5F: return "-";
+    case 0xFE: return " "; case 0xF1: return HERO;
+    default: return NULL;
+    }
     switch (b) {
     case 0x3F: return ","; case 0x40: return "."; case 0x41: return "\""; case 0x42: return "!";
     case 0x46: return "'"; case 0x5E: return "?"; case 0x5F: return ":"; case 0x60: return "-";
@@ -137,11 +147,11 @@ static bool read_message(uint32_t a, int bank, int also, char *who_out, char *li
      * cartridges write "NAME: line", the name in capitals: it is shown as a name ("KÖNIG" as
      * "König", "RATON-LAVEUR" as "Raton-Laveur"). */
     char *speaker = "", *said = text, *colon = strchr(text, ':');
-    if (colon && colon - text < (eu() ? 31 : 20) && (colon[1] == '"' || (colon[1] == ' ' && (colon[2] == '"' || eu())))) {
+    if (colon && colon - text < (soleil() ? 31 : 20) && (colon[1] == '"' || (colon[1] == ' ' && (colon[2] == '"' || soleil())))) {
         *colon = 0;
         speaker = text;
         said = colon + (colon[1] == ' ' ? 2 : 1);
-        if (eu()) {
+        if (soleil()) {
             bool start = true;
             for (unsigned char *p = (unsigned char *)speaker; *p; p++) {
                 if (*p == 0xC3 && p[1] >= 0x80 && p[1] <= 0x9E) { if (!start) p[1] += 0x20; p++; start = false; }   /* Ä Ö Ü */
@@ -373,7 +383,7 @@ int story_animals(StoryAnimal out[ANIMALS], int *joined) {
  * game names the place by finding it in that list ($487A), except in region $47, where the
  * area itself ($FFFE76) is looked up when it is $27, $2D, $3C, $3D or $40. */
 #define PLACES     21
-#define ENTRANCES  (eu() ? 0x35C6u : 0x35A2u)
+#define ENTRANCES  (soleil() ? 0x35C6u : 0x35A2u)
 
 static char place_name[PLACES][64];
 static const GameVersion *places_for;

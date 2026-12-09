@@ -159,7 +159,7 @@ function Main {
     }
     if (-not $rom -and $Unattended) { Fail 'No ROM picked yet (local.json).' }
     while (-not $rom) {
-        Say 'Pick your ROM (.md, .bin or .gen, or a .zip, .7z or .rar with one inside) in the window that opens: Soleil (Germany, France), Crusader of Centy (USA) or Ragnacenty (Japan, Korea).'
+        Say 'Pick your ROM (.md, .bin or .gen, or a .zip, .7z or .rar with one inside) in the window that opens: Soleil (Germany, France, Europe), Crusader of Centy (USA) or Ragnacenty (Japan, Korea).'
         Add-Type -AssemblyName System.Windows.Forms
         $dlg = New-Object System.Windows.Forms.OpenFileDialog
         $dlg.Title = 'Your Soleil / Crusader of Centy / Ragnacenty ROM'
@@ -200,7 +200,7 @@ function Main {
     $ico = Join-Path $build 'icon.ico'
     & $exe $rom --headless 1 --write-icon $ico | Out-Null
     $sha = (Get-FileHash -Algorithm SHA1 $rom).Hash.ToLower()
-    $soleil = $sha -in ((Get-Content (Join-Path $Root 'config\versions.json') -Raw | ConvertFrom-Json).versions | Where-Object { $_.id -in 'de', 'fr' }).sha1
+    $soleil = $sha -in ((Get-Content (Join-Path $Root 'config\versions.json') -Raw | ConvertFrom-Json).versions | Where-Object { $_.id -in 'de', 'fr', 'eu' }).sha1
     $name = if ($soleil) { 'Soleil' } else { 'Crusader of Centy' }
 
     $lnk = '(none)'
