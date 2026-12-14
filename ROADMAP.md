@@ -58,7 +58,7 @@ Hits come from `subq.w #1,($FFB100)` (one apple) and `sub.w d0,($FFB100)` at `$1
 | CRT, scanlines, screen curvature | Done: Filter (Scanlines, CRT with curvature, LCD) |
 | Chromatic aberration, film grain | Not wanted |
 | Unlocked frame rate | Done: Settings > Display > Smooth motion (above 70 Hz); the planes and each object's sprites drawn between ticks (`runtime/src/motion.c`) |
-| Widescreen camera | Done: 16:10 and 16:9 on the scrolling maps; the field camera ($188D2) keeps the wider view inside the map, its column and row draws reach the sides, 18 near-the-screen checks widened (one is not found in the Japanese and Korean code, `$22E3E`) |
+| Widescreen camera | Done: 16:10 and 16:9 on the scrolling maps; the field camera ($188D2) keeps the wider view inside the map, its column and row draws reach the sides, every near-the-screen check that uses the camera widened, and the three sprite routines' own edges (`$BA64`, `$D4A6`, `$19504`); the overworld (`$1472`) stays 4:3, its 512-pixel map fills the plane |
 | Ultrawide | Hard: the plane holds 32 blocks (512 pixels), so the view can grow by 64 pixels a side at most (about 2:1 would need 80) |
 | Original graphics mode, one-click compare | Done: Original / Enhanced experience presets; the menu's preview card shows before/after |
 

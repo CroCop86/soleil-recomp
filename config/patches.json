@@ -223,6 +223,414 @@
         "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu);"
       ]
     ],
+    "00BA68": [
+      "cmpi.w\t#$60,d2",
+      [
+        "cmpw((0x60u - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "00BA78": [
+      "cmpi.w\t#$1C0,d2",
+      [
+        "cmpw((0x1C0u + (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "00D4A6": [
+      "cmpi.w\t#$60,d2",
+      [
+        "cmpw((0x60u - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "00D4B6": [
+      "cmpi.w\t#$1C0,d2",
+      [
+        "cmpw((0x1C0u + (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "019504": [
+      "cmpi.w\t#$60,d2",
+      [
+        "cmpw((0x60u - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "019514": [
+      "cmpi.w\t#$1C0,d2",
+      [
+        "cmpw((0x1C0u + (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "02002E": [
+      "sub.w\t($FFFFA4F2).w,d0",
+      [
+        "setw(&D(0), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu));"
+      ]
+    ],
+    "020036": [
+      "cmpi.w\t#$180,d0",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu);"
+      ]
+    ],
+    "020328": [
+      "sub.w\t($FFFFA4F2).w,d0",
+      [
+        "setw(&D(0), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu));"
+      ]
+    ],
+    "020330": [
+      "cmpi.w\t#$160,d0",
+      [
+        "cmpw((0x160u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu);"
+      ]
+    ],
+    "020F12": [
+      "sub.w\t($FFFFA4F2).w,d2",
+      [
+        "setw(&D(2), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu));"
+      ]
+    ],
+    "020F1A": [
+      "cmpi.w\t#$1C0,d2",
+      [
+        "cmpw((0x1C0u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "0210CA": [
+      "sub.w\t($FFFFA4F2).w,d2",
+      [
+        "setw(&D(2), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu));"
+      ]
+    ],
+    "0210D2": [
+      "cmpi.w\t#$180,d2",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "0218D2": [
+      "sub.w\t($FFFFA4F2).w,d0",
+      [
+        "setw(&D(0), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu));"
+      ]
+    ],
+    "0218DA": [
+      "cmpi.w\t#$180,d0",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu);"
+      ]
+    ],
+    "021B42": [
+      "sub.w\t($FFFFA4F2).w,d0",
+      [
+        "setw(&D(0), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu));"
+      ]
+    ],
+    "021B4A": [
+      "cmpi.w\t#$180,d0",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu);"
+      ]
+    ],
+    "021F26": [
+      "sub.w\t($FFFFA4F2).w,d2",
+      [
+        "setw(&D(2), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu));"
+      ]
+    ],
+    "021F2E": [
+      "cmpi.w\t#$180,d2",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "021F88": [
+      "sub.w\t($FFFFA4F2).w,d2",
+      [
+        "setw(&D(2), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu));"
+      ]
+    ],
+    "021F90": [
+      "cmpi.w\t#$180,d2",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "0225EE": [
+      "sub.w\t($FFFFA4F2).w,d2",
+      [
+        "setw(&D(2), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu));"
+      ]
+    ],
+    "0225F6": [
+      "cmpi.w\t#$1C0,d2",
+      [
+        "cmpw((0x1C0u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "022860": [
+      "sub.w\t($FFFFA4F2).w,d0",
+      [
+        "setw(&D(0), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu));"
+      ]
+    ],
+    "022868": [
+      "cmpi.w\t#$1C0,d0",
+      [
+        "cmpw((0x1C0u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu);"
+      ]
+    ],
+    "022A5C": [
+      "sub.w\t($FFFFA4F2).w,d0",
+      [
+        "setw(&D(0), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu));"
+      ]
+    ],
+    "022A64": [
+      "cmpi.w\t#$180,d0",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu);"
+      ]
+    ],
+    "022EB0": [
+      "sub.w\t($FFFFA4F2).w,d2",
+      [
+        "setw(&D(2), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu));"
+      ]
+    ],
+    "022EB8": [
+      "cmpi.w\t#$180,d2",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "02304C": [
+      "sub.w\t($FFFFA4F2).w,d2",
+      [
+        "setw(&D(2), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu));"
+      ]
+    ],
+    "023054": [
+      "cmpi.w\t#$180,d2",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "02340C": [
+      "sub.w\t($FFFFA4F2).w,d0",
+      [
+        "setw(&D(0), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu));"
+      ]
+    ],
+    "023414": [
+      "cmpi.w\t#$180,d0",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu);"
+      ]
+    ],
+    "023518": [
+      "sub.w\t($FFFFA4F2).w,d2",
+      [
+        "setw(&D(2), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu));"
+      ]
+    ],
+    "023520": [
+      "cmpi.w\t#$180,d2",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "023654": [
+      "sub.w\t($FFFFA4F2).w,d0",
+      [
+        "setw(&D(0), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu));"
+      ]
+    ],
+    "02365C": [
+      "cmpi.w\t#$180,d0",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu);"
+      ]
+    ],
+    "0238A2": [
+      "sub.w\t($FFFFA4F2).w,d2",
+      [
+        "setw(&D(2), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu));"
+      ]
+    ],
+    "0238AA": [
+      "cmpi.w\t#$180,d2",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "023F9E": [
+      "sub.w\t($FFFFA4F2).w,d2",
+      [
+        "setw(&D(2), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu));"
+      ]
+    ],
+    "023FA6": [
+      "cmpi.w\t#$180,d2",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "024126": [
+      "sub.w\t($FFFFA4F2).w,d0",
+      [
+        "setw(&D(0), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu));"
+      ]
+    ],
+    "02412E": [
+      "cmpi.w\t#$1C0,d0",
+      [
+        "cmpw((0x1C0u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu);"
+      ]
+    ],
+    "024CBA": [
+      "sub.w\t($FFFFA4F2).w,d2",
+      [
+        "setw(&D(2), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu));"
+      ]
+    ],
+    "024CC2": [
+      "cmpi.w\t#$180,d2",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "0261F0": [
+      "sub.w\t($FFFFA4F2).w,d0",
+      [
+        "setw(&D(0), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu));"
+      ]
+    ],
+    "0261F8": [
+      "cmpi.w\t#$1C0,d0",
+      [
+        "cmpw((0x1C0u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu);"
+      ]
+    ],
+    "02655E": [
+      "sub.w\t($FFFFA4F2).w,d2",
+      [
+        "setw(&D(2), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu));"
+      ]
+    ],
+    "026566": [
+      "cmpi.w\t#$1C0,d2",
+      [
+        "cmpw((0x1C0u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "02670E": [
+      "sub.w\t($FFFFA4F2).w,d0",
+      [
+        "setw(&D(0), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu));"
+      ]
+    ],
+    "026716": [
+      "cmpi.w\t#$1C0,d0",
+      [
+        "cmpw((0x1C0u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu);"
+      ]
+    ],
+    "026786": [
+      "sub.w\t($FFFFA4F2).w,d2",
+      [
+        "setw(&D(2), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu));"
+      ]
+    ],
+    "02678E": [
+      "cmpi.w\t#$1C0,d2",
+      [
+        "cmpw((0x1C0u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "028B4E": [
+      "sub.w\t($FFFFA4F2).w,d2",
+      [
+        "setw(&D(2), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu));"
+      ]
+    ],
+    "028B56": [
+      "cmpi.w\t#$180,d2",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "02A3F8": [
+      "sub.w\t($FFFFA4F2).w,d2",
+      [
+        "setw(&D(2), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu));"
+      ]
+    ],
+    "02A400": [
+      "cmpi.w\t#$180,d2",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "02B57E": [
+      "sub.w\t($FFFFA4F2).w,d2",
+      [
+        "setw(&D(2), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu));"
+      ]
+    ],
+    "02B586": [
+      "cmpi.w\t#$180,d2",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "02B660": [
+      "sub.w\t($FFFFA4F2).w,d0",
+      [
+        "setw(&D(0), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu));"
+      ]
+    ],
+    "02B668": [
+      "cmpi.w\t#$1C0,d0",
+      [
+        "cmpw((0x1C0u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(0) & 0xFFFFu);"
+      ]
+    ],
+    "02EE44": [
+      "sub.w\t($FFFFA4F2).w,d4",
+      [
+        "setw(&D(4), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(4) & 0xFFFFu));"
+      ]
+    ],
+    "02EE4C": [
+      "cmpi.w\t#$180,d4",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(4) & 0xFFFFu);"
+      ]
+    ],
+    "02EF02": [
+      "cmpi.w\t#$FFC0,d2",
+      [
+        "cmpw((0xFFC0u - (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "02EF0A": [
+      "cmpi.w\t#$180,d2",
+      [
+        "cmpw((0x180u + (uint32_t)ws_extra) & 0xFFFFu, D(2) & 0xFFFFu);"
+      ]
+    ],
+    "02EF3E": [
+      "sub.w\t($FFFFA4F2).w,d4",
+      [
+        "setw(&D(4), subw((rd16(0xFFA4F2) - (uint32_t)ws_extra) & 0xFFFFu, D(4) & 0xFFFFu));"
+      ]
+    ],
+    "02EF46": [
+      "cmpi.w\t#$180,d4",
+      [
+        "cmpw((0x180u + 2u * (uint32_t)ws_extra) & 0xFFFFu, D(4) & 0xFFFFu);"
+      ]
+    ],
     "01892C": [
       "cmp.w\t($FFFFA4FA).w,d2",
       [

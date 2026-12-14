@@ -15,11 +15,13 @@
  *     (config/patches.json, recomp_rt.h);
  *   - the row draw is replaced by row_draw() below, the same blocks over 23 + 2 ws_cols
  *     columns instead of 24, starting ws_cols left of the camera's;
- *   - objects near the screen live and show in the side areas (the 18 culling patches);
+ *   - objects near the screen live and show in the side areas (the culling patches);
  *   - when a scrolling map comes up, or the camera jumps, the visible rows are drawn again
  *     the wider way, so the sides are filled at once;
  *   - screens that are not a scrolling map (titles, story text, rooms that hold the camera,
- *     the 256-pixel screens) get black sides: they were drawn for 320 pixels only.
+ *     the 256-pixel screens) get black sides: they were drawn for 320 pixels only;
+ *   - so does the overworld ($1472): its own code scrolls a 512-pixel map that fills the
+ *     whole plane, so a wider view shows the far edge wrapped around.
  * Everything is the original with ws_extra = 0 (the patches' defaults). */
 #include "genesis.h"
 #include "game.h"
@@ -74,6 +76,13 @@ static uint32_t row_draw(uint32_t pc) {
     return ret & 0xFFFFFF;
 }
 
+/* The overworld runs inside the area code ($692C) when the next area is $FFFF, and keeps the
+ * area number at 0 while it does. $FFAC00 stays set, as in an area. */
+bool on_overworld(void) {
+    uint16_t area = ram16(0xFE76);
+    return ram16(0xAC00) != 0 && (area == 0 || area == 0xFFFF);
+}
+
 /* ---- Each frame ------------------------------------------------------------------------ */
 static int last_cam_x = -100000, last_map = -1;
 static bool was_scrolling;
@@ -82,7 +91,7 @@ static uint16_t settle_from;            /* $FFA502 when the map number changed *
 
 void widescreen_frame(void) {
     if (!ws_extra) return;
-    bool play = ram16(0xAC00) != 0, scrolling = play && ram16(0xA4DE) == 0 && vdp_screen_width() == 320;
+    bool play = ram16(0xAC00) != 0, scrolling = play && ram16(0xA4DE) == 0 && vdp_screen_width() == 320 && !on_overworld();
     vdp_opts.mask_sides = !scrolling;
     int cam_x = (int16_t)ram16(0xA4F2), map = ram16(0xFE76);
     /* A door changes the map number first; the plane's address and the camera's blocks stay
