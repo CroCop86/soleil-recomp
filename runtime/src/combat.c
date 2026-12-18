@@ -379,6 +379,13 @@ uint16_t combat_autopilot(int frame, uint16_t attack) {
     return best < 40 && frame % 12 < 8 ? 0 : dir;
 }
 
+/* An object's record cleared to its last byte: the game wipes the whole list ($2346) as it
+ * leaves an area. A defeat leaves the rest of the record (its place, at least) as it was. */
+static bool wiped(uint32_t a) {
+    for (int i = 0; i < OBJ_SIZE; i++) if (bus.ram[(a + (uint32_t)i) & 0xFFFF]) return false;
+    return true;
+}
+
 void combat_frame(const HdFrame *f, bool world, float cam_x, float cam_y, bool live) {
     (void)f; (void)cam_x; (void)cam_y;
     bool play = in_play();
@@ -396,9 +403,11 @@ void combat_frame(const HdFrame *f, bool world, float cam_x, float cam_y, bool l
         if (++numbers[i].age >= 54) { memmove(numbers + i, numbers + i + 1, sizeof numbers[0] * (size_t)(--nnumbers - i)); continue; }
         i++;
     }
+    bool overworld = on_overworld();            /* nothing there can be fought */
     for (int i = 0; i < SLOTS; i++) {
         Slot *s = &slots[i];
         uint32_t a = OBJ_LIST + (uint32_t)i * OBJ_SIZE;
+        if (overworld || wiped(a)) { memset(s, 0, sizeof *s); s->bar_age = -1; continue; }
         uint16_t type = peek16(a), hp = peek16(a + 2);
         float x = (float)(int16_t)peek16(a + 4), y = (float)(int16_t)peek16(a + 8);
         /* Defeated: the update clears the health and then either clears the type or turns

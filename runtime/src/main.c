@@ -1,6 +1,6 @@
 /* Crusader of Centy Recomp: window, input, frame pacing.
- *   Soleil.exe [rom path]                 play
- *   Soleil.exe --headless N --shot F.bmp  run N frames without a window, save the last frame
+ *   CrusaderOfCenty.exe [rom path]                 play
+ *   CrusaderOfCenty.exe --headless N --shot F.bmp  run N frames without a window, save the last frame
  *   headless extras: --press "FRAME:BUTTONS[:FRAMES],..." --shots EVERY DIR */
 #include "genesis.h"
 #include "game.h"
@@ -1048,8 +1048,8 @@ int main(int argc, char **argv) {
             settings.internal_scale = atoi(argv[++i]);
         }
         else if (!strcmp(argv[i], "--save-to") && i + 1 < argc) save_to = atoi(argv[++i]);   /* save a slot at the end */
-        else if (!strcmp(argv[i], "--journal-test")) journal_test = true;
-        else if (!strcmp(argv[i], "--write-icon") && i + 1 < argc) write_icon = argv[++i];   /* the title logo as an .ico (builder) */   /* print the journal, animals and places at the end */
+        else if (!strcmp(argv[i], "--journal-test")) journal_test = true;   /* print the journal, animals and places at the end */
+        else if (!strcmp(argv[i], "--write-icon") && i + 1 < argc) write_icon = argv[++i];   /* the title logo as an .ico (builder) */
         else if (!strcmp(argv[i], "--states-base") && i + 1 < argc) savestate_init(argv[++i]);  /* e.g. "test_" -> test_states/ */
         else if (!strcmp(argv[i], "--slot") && i + 1 < argc) { settings.state_slot = atoi(argv[++i]); test_overrides = true; }
         else if (!strcmp(argv[i], "--load") && i + 1 < argc) load_from = atoi(argv[++i]);   /* load a slot first */

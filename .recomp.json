@@ -1,0 +1,24 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Crusader of Centy",
+  "wikidata": "Q113106",
+  "system": "Genesis",
+  "type": "recomp",
+  "status": "released",
+  "targets": ["Windows"],
+  "approach": "Static recompilation of the 68000 code to C, with a native PC runtime; built from your own ROM",
+  "started": "2026-11-10",
+  "original": [
+    { "region": "USA", "sha1": "bf2e8d122f4670865bedbc305ef991ee5f52d647" },
+    { "region": "Japan", "sha1": "e0df9f3cb64beb3ea921653eccdd45aca6abc0aa" },
+    { "region": "Korea", "sha1": "40265aae1b43f004434194038d32ca6b4841707d" }
+  ],
+  "maintainers": [
+    { "name": "OriginalSwayze", "link": "https://github.com/OriginalSwayze" }
+  ],
+  "links": [
+    { "label": "Releases", "url": "https://github.com/OriginalSwayze/crusader-of-centy-recomp/releases" },
+    { "label": "Roadmap", "url": "https://github.com/OriginalSwayze/crusader-of-centy-recomp/blob/main/ROADMAP.md" }
+  ],
+  "notes": "Released in Japan as Shin Souseiki Ragnacenty and in Korea as Ragnacenty. Plays in English, Japanese and Korean. No game data is included: any one of the ROMs listed is enough."
+}

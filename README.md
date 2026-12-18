@@ -73,7 +73,7 @@ von OriginalSwayze (MIT-Lizenz).
 | Bestiary: every enemy type defeated, with its picture and count | done |
 | Slowdown fix (68000 at 150-300%), sprite flicker fix, fast-forward | done |
 | Difficulty (damage taken 50-200%), infinite health, Original / Enhanced presets | done: the hit routine is patched (`config/patches.json`), tested on real hits |
-| Combat info (damage numbers, enemy health bars, a boss bar for foes of 16 points or more), rumble, play timer, stats | done (`runtime/src/combat.c`) |
+| Combat info (damage numbers, enemy health bars, a boss bar for foes of 16 points or more), rumble, play timer, stats | done (`runtime/src/combat.c`); the enemies the game clears away when you leave an area are not counted as defeated, and nothing on the overworld |
 | Installer (`setup/setup.c`) and one-click builder | done: released from 1.0 (Releases page: Setup.exe, or the builder zip); tested by a full install from the ROM |
 | Water: streams that swell, foam at the shore and reflect what stands in them (Settings > Effects) | done (`runtime/src/hd.c`): picture only, the game is untouched |
 | Journal (Paused > Journal): the story events done so far, newest first, each named by the game's own line that marks it, read from your cartridge (USA, Germany, France, Europe) when it loads; the order met is kept in `journal.bin`. Left / right shows the animals: how many have joined, who is along as Animal A and B, and each one's own line about what it can do (the ones not met yet stay hidden) | done (`runtime/src/story.c`) |
@@ -82,7 +82,7 @@ von OriginalSwayze (MIT-Lizenz).
 | Auto-map (Paused > Map): each area fills in as you explore and is named by the game's own place names (Soleil Town, Dahlia Valley...), with the doors you have used marked with the area they lead to; left / right look at every area visited; saved in `automap.bin` | done (`runtime/src/automap.c`) |
 | Launcher and pause menu (`runtime/src/menu.c`): professional, in the colours of the game's title art and fields (sand, peach, moss, forest green); the launcher shows the real title logo cut from your ROM's title screen, Continue (the newest save state) and New game; Settings in pages (Display, Effects, Gameplay, Sound, Controls, General) with only player-facing options | done |
 | Sound levels: the mix brought down to about -19 dBFS with no clipping (it clipped at the Beyond Oasis gain); the volume setting follows the ear (squared: 50% is about -12 dB, 10% about -40 dB) | done |
-| Widescreen 16:10 and 16:9 (Settings > Display; `runtime/src/widescreen.c`, `config/patches.json`): the scrolling maps drawn wider by the game's own map code, with the camera stopping at the map edges and objects living in the side areas; other screens keep 4:3 with black sides | done; off is exactly the original |
+| Widescreen 16:10 and 16:9 (Settings > Display; `runtime/src/widescreen.c`, `config/patches.json`): the scrolling maps drawn wider by the game's own map code, with the camera stopping at the map edges and objects living in the side areas; the overworld and other screens keep 4:3 with black sides | done; off is exactly the original |
 | Blend dither | done: Settings > Display > Blend dither (`runtime/src/hd.c`); the checkerboard tree shadows and haze shown as the even shade a CRT blurred them into; text, strokes and the HUD stay sharp |
 | Smooth motion | done: Settings > Display > Smooth motion (`runtime/src/motion.c`); above 60 Hz the scenery and every object are drawn part of the way between the game's ticks, the HUD stays put |
 

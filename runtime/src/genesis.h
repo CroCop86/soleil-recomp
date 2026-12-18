@@ -163,6 +163,7 @@ int  rewind_frames(void);
 size_t rewind_bytes(void);
 
 /* ---- Widescreen (widescreen.c) ----------------------------------------------------- */
+bool on_overworld(void);               /* the map between the areas is on screen (widescreen.c) */
 void widescreen_set(int extra);         /* pixels each side, 0 = the original */
 void widescreen_frame(void);            /* before each frame: which screens are wide */
 

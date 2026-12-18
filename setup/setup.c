@@ -34,7 +34,7 @@
 #define APP_NAME   "Soleil"
 #define GAME_EXE   "Soleil.exe"
 #define UNINST_KEY "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SoleilRecomp"
-#define VERSION    "1.1-soleil"
+#define VERSION    "1.2-soleil"
 #define ROM_NAME   "Soleil (Germany, France or Europe)"
 
 /* ---- The ROMs --------------------------------------------------------------------------- *
